@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1218">
+<title>PLANE Live — Join</title>
+<style>
+/* Mobile-first: one column, big touch targets, a sticky vote banner, a bottom tab bar per role */
+:root{
+  --bg:#f3f5f7; --paper:#fff; --ink:#14202a; --muted:#5d6c79; --line:#dbe2e8;
+  --acc:#1d6fd6; --acc-ink:#fff; --acc-soft:#e7f0fc; --ok:#13804f; --ok-soft:#e3f4ec; --warn:#a86a00; --warn-soft:#fbf2df; --bad:#b4362c; --bad-soft:#fbe8e6;
+  --mon:#0b1218;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d141a; --paper:#151e26; --ink:#e6edf3; --muted:#98a8b6; --line:#25323e;
+  --acc:#5b9bff; --acc-ink:#071018; --acc-soft:#16253d; --ok:#45c98a; --ok-soft:#102a1f; --warn:#e6b04c; --warn-soft:#2b2312; --bad:#ff7b6e; --bad-soft:#2e1614; color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--f)}
+body{padding:env(safe-area-inset-top,0) max(14px,env(safe-area-inset-right,0px)) calc(84px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+h1,h2,h3{margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);margin:0 -2px}
+.top .t{flex:1;min-width:0}.top .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .t span{font-size:13px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+input[type=text],input[type=number],textarea,select{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:12px;font-size:16px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-weight:600}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45}
+.roles{display:grid;gap:10px}
+.role{text-align:left;display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--paper)}
+.role b{font-size:16px}.role span{font-size:13.5px;color:var(--muted)}
+.role[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}
+.vote{position:sticky;top:58px;z-index:15;background:var(--acc-soft);border:2px solid var(--acc);border-radius:14px;padding:12px;margin-top:12px}
+.vote h3{font-size:15px;margin-bottom:8px}
+.vote .opt{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin-top:8px;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
+.vote .opt[aria-pressed=true]{border:2px solid var(--acc);font-weight:700}
+.vote .res{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.vote .res i{display:block;height:100%;background:var(--acc)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);min-height:52px}
+.item small{display:block;color:var(--muted);font-size:12.5px}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.seg button{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center}
+.stepper{display:grid;grid-template-columns:1fr auto 72px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.stepper:last-child{border-bottom:0}
+.stepper .n{font-weight:600}.stepper .n small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.stepper .v{text-align:center;font:700 18px var(--mono)}
+.stepper .pm{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:22px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.check{min-height:72px;flex-direction:column;font-size:14.5px}
+.req{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper)}
+.req .s{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.s.pending{color:var(--warn)}.s.approved{color:var(--ok)}.s.declined{color:var(--bad)}
+.req .r{margin-top:4px;font-size:14.5px}
+.note{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--paper);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+.tabs button{flex:1;min-height:52px;border:0;background:none;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button[aria-selected=true]{color:var(--acc);background:var(--acc-soft)}
+.tabs .badge{font:700 11px var(--mono);background:var(--warn);color:#fff;border-radius:999px;padding:0 6px;margin-left:3px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+.sheet .in{background:var(--paper);width:100%;border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-height:90vh;overflow:auto}
+.calc{font:600 15px var(--mono);background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--paper);border-radius:12px;padding:12px 14px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl th,.tbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}.tbl th{color:var(--muted);font-weight:600;font-size:12px}
+.err{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:12px;margin-top:12px}
+@media (min-width:640px){body{max-width:560px;margin:0 auto}}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="dot" id="dot" title="connection"></span>
+  <div class="t"><b id="title">PLANE Live</b><span id="who">Joining…</span></div>
+</div>
+<div id="err" class="err hidden"></div>
+
+<!-- join -->
+<section id="vJoin" class="hidden">
+  <div class="card">
+    <h2 style="font-size:20px">Join the simulation</h2>
+    <p class="note">You'll send requests to the instructor, who decides what happens to the patient. Keep watching the shared monitor.</p>
+    <label class="lbl" for="name">Your first name</label>
+    <input type="text" id="name" maxlength="24" autocomplete="given-name" placeholder="e.g. Jess">
+    <span class="lbl">Your role</span>
+    <div class="roles" id="roles">
+      <button class="role" data-r="anesthetist" aria-pressed="false"><b>Anesthetist</b><span>Drugs, vaporizer, O₂ and ventilator</span></button>
+      <button class="role" data-r="nurse" aria-pressed="false"><b>Monitoring nurse</b><span>Chart the anesthesia record every 5 minutes</span></button>
+      <button class="role" data-r="leader" aria-pressed="false"><b>Team leader</b><span>Call decisions to the surgeon and the team</span></button>
+      <button class="role" data-r="observer" aria-pressed="false"><b>Observer</b><span>Patient checks and votes only</span></button>
+    </div>
+    <button class="btn pri wide" id="go" style="margin-top:16px" disabled>Join</button>
+  </div>
+</section>
+
+<!-- main -->
+<section id="vMain" class="hidden">
+  <div id="vote" class="vote hidden"></div>
+  <div id="pDrugs" class="pane hidden">
+    <div class="card">
+      <div class="seg" id="dCls"></div>
+      <input type="text" id="dFind" placeholder="Search drugs" style="margin-top:10px" aria-label="Search drugs">
+      <div class="list" id="dList"></div>
+    </div>
+  </div>
+  <div id="pMachine" class="pane hidden">
+    <div class="card" id="mCard"></div>
+  </div>
+  <div id="pRecord" class="pane hidden">
+    <div class="card">
+      <h3>Anesthesia record</h3>
+      <p class="note">Read the shared monitor and chart about every 5 minutes. Case clock: <b id="rClock">--:--</b></p>
+      <div class="grid3" style="margin-top:6px">
+        <label>HR<input type="number" inputmode="numeric" id="rHR"></label>
+        <label>BP<input type="text" inputmode="numeric" id="rBP" placeholder="112/62"></label>
+        <label>SpO₂<input type="number" inputmode="numeric" id="rSp"></label>
+        <label>EtCO₂<input type="number" inputmode="numeric" id="rCo"></label>
+        <label>RR<input type="number" inputmode="numeric" id="rRR"></label>
+        <label>Temp °F<input type="number" inputmode="decimal" id="rT"></label>
+        <label>Iso %<input type="number" inputmode="decimal" id="rIso"></label>
+        <label>O₂ L/min<input type="number" inputmode="decimal" id="rO2"></label>
+      </div>
+      <label class="lbl" for="rNote">Note (optional)</label>
+      <input type="text" id="rNote" maxlength="120" placeholder="e.g. VPCs, fentanyl bolus given">
+      <button class="btn pri wide" id="rSave" style="margin-top:12px">Save entry</button>
+    </div>
+    <div class="card"><h3>Your entries</h3><div id="rList" class="note">None yet.</div></div>
+  </div>
+  <div id="pCalls" class="pane hidden">
+    <div class="card"><h3>To the surgeon</h3><div class="list" id="cSurg"></div></div>
+    <div class="card"><h3>To the team</h3><div class="list" id="cTeam"></div></div>
+    <div class="card"><label class="lbl" for="cText" style="margin-top:0">Say something else</label>
+      <div class="row"><input type="text" id="cText" maxlength="140" placeholder="Type a call"><button class="btn pri" id="cSend">Send</button></div></div>
+  </div>
+  <div id="pChecks" class="pane hidden">
+    <div class="card">
+      <h3>Check the patient</h3>
+      <p class="note">Findings come back to your phone. Some also show on the shared monitor.</p>
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn check" data-chk="eyes">Eyes &amp; reflexes</button>
+        <button class="btn check" data-chk="ausc">Auscultate chest</button>
+        <button class="btn check" data-chk="mm">Gums &amp; CRT</button>
+        <button class="btn check" data-chk="vap">Vaporizer &amp; O₂</button>
+        <button class="btn check" data-chk="abg" style="grid-column:1/-1">Request an arterial blood gas</button>
+      </div>
+    </div>
+  </div>
+  <div id="pMine" class="pane hidden">
+    <div class="card"><h3>Your requests</h3><div class="list" id="mine"><p class="note">Nothing sent yet.</p></div></div>
+  </div>
+</section>
+
+<nav class="tabs hidden" id="tabs" role="tablist"></nav>
+<div id="sheet" class="sheet hidden"><div class="in" id="sheetIn"></div></div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+"use strict";
+const FB_VER = "10.12.2";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const P = new URLSearchParams(location.search);
+const CODE = (P.get("s") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const LOCAL = P.get("local") === "1";
+let CFG = null; try { if (P.get("c")) CFG = JSON.parse(decodeURIComponent(escape(atob(P.get("c"))))); } catch (e) {}
+// identity is per browser tab (sessionStorage): survives a reload, and several test phones can share one computer
+const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+const ROLES = { anesthetist: "Anesthetist", nurse: "Monitoring nurse", leader: "Team leader", observer: "Observer" };
+const ME = { aid: store.get("planelive-aid-" + CODE) || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)), name: "", role: "" };
+store.set("planelive-aid-" + CODE, ME.aid);
+let bus = null, META = null, STATE = {}, VOTE = null, MYVOTE = {}, REQS = {}, FEED = {}, RECS = {};
+
+function liveId(n) { const a = "abcdefghjkmnpqrstuvwxyz23456789"; let s = ""; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+function clone(v) { return v === undefined ? null : JSON.parse(JSON.stringify(v)); }
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("load")); document.head.appendChild(s); }); }
+
+/* same API as the console: Firebase Realtime Database, or a local test bus */
+async function makeBus() {
+  const root = "sessions/" + CODE;
+  if (!LOCAL) {
+    await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-database-compat.js`);
+    const app = firebase.initializeApp(CFG), db = firebase.database(app), ref = p => db.ref(root + (p ? "/" + p : ""));
+    db.ref(".info/connected").on("value", s => setDot(s.val() ? "on" : "off"));
+    return { set: (p, v) => ref(p).set(v), update: (p, v) => ref(p).update(v), remove: p => ref(p).remove(),
+      push: (p, v) => { const r = ref(p).push(); r.set(v); return r.key; },
+      on: (p, cb) => { const r = ref(p), h = s => cb(s.val()); r.on("value", h); return () => r.off("value", h); },
+      onDisconnectRemove: p => ref(p).onDisconnect().remove() };
+  }
+  // local test bus — the console tab is the hub and holds the data; test phones in the same browser
+  // send it operations and keep a mirror, so it behaves like the real Firebase database.
+  const ch = new BroadcastChannel("planelive:" + root), subs = [], HUB = false;
+  let tree = {};
+  const parts = p => (p || "").split("/").filter(Boolean);
+  const get = p => { let o = tree; for (const k of parts(p)) { if (!o || typeof o !== "object") return null; o = o[k]; } return o === undefined ? null : o; };
+  const put = (p, v) => { const ks = parts(p); if (!ks.length) { tree = (v && typeof v === "object") ? v : {}; return; }
+    let o = tree; ks.slice(0, -1).forEach(k => { if (!o[k] || typeof o[k] !== "object") o[k] = {}; o = o[k]; });
+    if (v === null || v === undefined) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v; };
+  const apply = m => { if (m.op === "set") put(m.p, clone(m.v)); else if (m.op === "update") Object.keys(m.v || {}).forEach(k => put(m.p + "/" + k, clone(m.v[k]))); else if (m.op === "remove") put(m.p, null);
+    const p = parts(m.p).join("/"); subs.forEach(s => { if (!s.p || p === s.p || p.startsWith(s.p + "/") || s.p.startsWith(p + "/") || !p) s.cb(clone(get(s.p))); }); };
+  ch.onmessage = e => { const m = e.data || {};
+    if (HUB) { if (m.t === "op") { ch.postMessage({ t: "chg", op: m.op, p: m.p, v: m.v }); apply(m); } else if (m.t === "hello") ch.postMessage({ t: "full", v: tree }); }
+    else { if (m.t === "chg") apply(m); else if (m.t === "full") { tree = m.v || {}; subs.forEach(s => s.cb(clone(get(s.p)))); setDot("on"); } } };
+  const op = (o, p, v) => { const m = { op: o, p, v: v === undefined ? null : clone(v) };
+    if (HUB) { ch.postMessage(Object.assign({ t: "chg" }, m)); apply(m); } else ch.postMessage(Object.assign({ t: "op" }, m)); };
+  if (!HUB) ch.postMessage({ t: "hello" });
+  return {
+    set: (p, v) => op("set", p, v), update: (p, v) => op("update", p, v), remove: p => op("remove", p),
+    push: (p, v) => { const k = Date.now().toString(36) + liveId(4); op("set", p + "/" + k, v); return k; },
+    on: (p, cb) => { const s = { p: parts(p).join("/"), cb }; subs.push(s); setTimeout(() => cb(clone(get(p))), 0); return () => subs.splice(subs.indexOf(s), 1); },
+    onDisconnectRemove: () => {}
+  };
+}
+
+function setDot(s) { const d = $("#dot"); d.className = "dot " + s; d.title = s === "on" ? "Connected" : "Reconnecting…"; }
+function fail(t) { const e = $("#err"); e.textContent = t; e.classList.remove("hidden"); }
+let toastT; function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.add("hidden"), 4200); }
+
+/* ---------- boot ---------- */
+(async function boot() {
+  if (!CODE) return fail("This link is missing the session code. Scan the QR code on the shared screen again.");
+  if (!LOCAL && !(CFG && CFG.databaseURL)) return fail("This link is incomplete. Scan the QR code on the shared screen again.");
+  try { bus = await makeBus(); } catch (e) { return fail("Couldn't connect. Check your internet connection and reload."); }
+  bus.on("meta", m => {
+    META = m;
+    clearTimeout(window._nf);
+    if (!m) { window._nf = setTimeout(() => { if (!META) { $("#title").textContent = "Session not found"; fail("This session isn't running. Check the code with your instructor."); } }, 5000); return; }
+    $("#err").classList.add("hidden");
+    $("#title").textContent = m.title || "PLANE Live";
+    if (m.open === false) fail("The instructor has ended this session. Thanks for taking part!");
+    renderDrugs();
+  });
+  bus.on("state", s => { STATE = s || {}; renderMachine(); $("#rClock").textContent = STATE.clock || "--:--"; });
+  bus.on("vote", v => { VOTE = v; renderVote(); });
+  const saved = store.get("planelive-me-" + CODE);
+  if (saved) { try { Object.assign(ME, JSON.parse(saved)); } catch (e) {} }
+  if (ME.name && ME.role) enter(); else showJoin();
+})();
+
+function showJoin() {
+  $("#vJoin").classList.remove("hidden"); $("#who").textContent = "Code " + CODE;
+  const ok = () => { $("#go").disabled = !($("#name").value.trim() && ME.role); };
+  $$("#roles .role").forEach(b => b.onclick = () => { ME.role = b.dataset.r; $$("#roles .role").forEach(x => x.setAttribute("aria-pressed", x === b)); ok(); });
+  $("#name").oninput = ok;
+  $("#go").onclick = () => { ME.name = $("#name").value.trim().slice(0, 24); store.set("planelive-me-" + CODE, JSON.stringify({ name: ME.name, role: ME.role })); enter(); };
+}
+function enter() {
+  $("#vJoin").classList.add("hidden"); $("#vMain").classList.remove("hidden"); $("#tabs").classList.remove("hidden");
+  $("#who").textContent = `${ME.name} · ${ROLES[ME.role]} · code ${CODE}`;
+  bus.set("attendees/" + ME.aid, { name: ME.name, role: ME.role, t: Date.now() });
+  bus.onDisconnectRemove("attendees/" + ME.aid);
+  bus.on("requests", v => { REQS = {}; Object.entries(v || {}).forEach(([k, r]) => { if (r && r.aid === ME.aid) REQS[k] = r; }); renderMine(); });
+  bus.on("feed/" + ME.aid, v => { const before = FEED; FEED = v || {}; Object.keys(FEED).forEach(k => { if (!before[k] && Object.keys(before).length + 1 > 0 && FEED[k].t > Date.now() - 15000) toast(FEED[k].text); }); renderMine(); });
+  bus.on("record/" + ME.aid, v => { RECS = v || {}; renderRecs(); });
+  buildTabs(); renderCalls(); wireChecks(); wireRecord(); renderMachine();
+}
+
+/* ---------- tabs per role ---------- */
+const TABS = { anesthetist: [["pDrugs", "Drugs"], ["pMachine", "Machine"], ["pChecks", "Checks"], ["pMine", "My requests"]],
+  nurse: [["pRecord", "Record"], ["pChecks", "Checks"], ["pMine", "My requests"]],
+  leader: [["pCalls", "Calls"], ["pChecks", "Checks"], ["pMine", "My requests"]],
+  observer: [["pChecks", "Checks"], ["pMine", "My requests"]] };
+function buildTabs() {
+  const t = TABS[ME.role] || TABS.observer, nav = $("#tabs");
+  nav.innerHTML = t.map(([id, l]) => `<button role="tab" data-p="${id}" aria-selected="false"><span>${l}${id === "pMine" ? '<span class="badge hidden" id="pendN"></span>' : ""}</span></button>`).join("");
+  $$("#tabs button").forEach(b => b.onclick = () => show(b.dataset.p));
+  show(t[0][0]);
+}
+function show(id) { if (id === "pMachine") renderMachine(); $$(".pane").forEach(p => p.classList.toggle("hidden", p.id !== id)); $$("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.p === id)); window.scrollTo(0, 0); }
+
+/* ---------- requests ---------- */
+function send(kind, data) {
+  if (!bus) return;
+  bus.push("requests", { aid: ME.aid, name: ME.name, role: ME.role, kind, data, t: Date.now(), status: "pending" });
+  toast(kind === "check" ? "Checking…" : "Sent to the instructor");
+}
+function renderMine() {
+  const el = $("#mine"), ent = Object.entries(REQS).sort((a, b) => b[1].t - a[1].t);
+  const pend = ent.filter(([, r]) => r.status === "pending").length, pb = $("#pendN");
+  if (pb) { pb.textContent = pend; pb.classList.toggle("hidden", !pend); }
+  if (!ent.length) { el.innerHTML = '<p class="note">Nothing sent yet.</p>'; return; }
+  el.innerHTML = ent.map(([k, r]) => { const f = FEED[k];
+    return `<div class="req"><div class="s ${r.status}">${r.status === "pending" ? "Waiting for instructor" : r.status}</div><div><b>${esc(describe(r))}</b></div>${f ? `<div class="r">${esc(f.text)}</div>` : ""}</div>`; }).join("");
+}
+function describe(r) {
+  const d = r.data || {};
+  if (r.kind === "drug") { const dr = (META && META.drugs || []).find(x => x.k === d.k); if (!dr) return "Drug";
+    return dr.cri ? (d.dose > 0 ? `${dr.n} CRI ${d.dose} ${dr.u}` : `Stop ${dr.n} CRI`) : `${dr.n} ${d.dose} ${dr.u}/kg`; }
+  if (r.kind === "machine") { const k = Object.keys(d)[0], v = d[k];
+    return ({ vap: `Vaporizer ${(+v).toFixed(2)} %`, o2: `O₂ ${(+v).toFixed(1)} L/min`, vent: v === "ippv" ? "Ventilator on" : "Ventilator off", rate: `BPM ${v}`, tv: `TV ${v} mL`,
+      peep: `PEEP ${v}`, it: `I-Time ${(+v).toFixed(1)} s`, breath: "Manual breath", flush: "O₂ flush", popoff: v ? "Open pop-off" : "Close pop-off" })[k] || "Machine"; }
+  if (r.kind === "call") return `“${d.text}”${d.to ? " → " + d.to : ""}`;
+  if (r.kind === "check") return ({ eyes: "Eyes & reflexes", ausc: "Auscultate chest", mm: "Gums & CRT", vap: "Vaporizer & O₂", abg: "Arterial blood gas" })[d.what] || "Check";
+  return r.kind;
+}
+
+/* ---------- votes ---------- */
+function renderVote() {
+  const el = $("#vote");
+  if (!VOTE) { el.classList.add("hidden"); return; }
+  const mine = MYVOTE[VOTE.id], tot = (VOTE.counts || []).reduce((a, b) => a + b, 0);
+  el.innerHTML = `<h3>${VOTE.open ? "Vote: " : "Vote closed: "}${esc(VOTE.q)}</h3>` + VOTE.opts.map((o, i) => {
+    const res = !VOTE.open && VOTE.counts ? `<div class="res"><i style="width:${tot ? Math.round(100 * VOTE.counts[i] / tot) : 0}%"></i></div>` : "";
+    return `<button class="opt" data-v="${i}" aria-pressed="${mine === i}" ${VOTE.open ? "" : "disabled"}><span>${String.fromCharCode(65 + i)}. ${esc(o)}</span>${!VOTE.open && VOTE.counts ? `<b>${VOTE.counts[i]}</b>` : mine === i ? "<b>✓</b>" : ""}</button>${res}`; }).join("") +
+    (VOTE.open ? `<p class="note">${mine != null ? "Vote sent. You can change it until the vote closes." : "Tap your answer."}</p>` : "");
+  el.classList.remove("hidden");
+  $$("#vote .opt").forEach(b => b.onclick = () => { if (!VOTE.open) return; MYVOTE[VOTE.id] = +b.dataset.v; bus.set(`votes/${VOTE.id}/${ME.aid}`, +b.dataset.v); renderVote(); });
+}
+
+/* ---------- drugs (anesthetist) ---------- */
+let dCls = "all";
+function renderDrugs() {
+  if (!META || !META.drugs || !$("#dList")) return;
+  const C = [["all", "All"], ["premed", "Premed"], ["induction", "Induction"], ["rescue", "Rescue"], ["cri", "Fluids & CRIs"]];
+  $("#dCls").innerHTML = C.map(([k, l]) => `<button data-c="${k}" aria-pressed="${dCls === k}">${l}</button>`).join("");
+  $$("#dCls button").forEach(b => b.onclick = () => { dCls = b.dataset.c; renderDrugs(); });
+  const q = ($("#dFind").value || "").toLowerCase();
+  const list = META.drugs.filter(d => (dCls === "all" || d.cls === dCls) && (!q || (d.n + " " + d.sub).toLowerCase().includes(q)));
+  $("#dList").innerHTML = list.map(d => `<button class="item" data-k="${d.k}"><span><b>${esc(d.n)}</b><small>${esc(d.sub || d.cls)}${d.dose ? ` · ${d.dose[0] === d.dose[1] ? d.dose[0] : d.dose[0] + "–" + d.dose[1]} ${esc(d.u)}${d.cri ? "" : "/kg"}` : ""}</small></span><span aria-hidden="true">›</span></button>`).join("") || '<p class="note">No matches.</p>';
+  $$("#dList .item").forEach(b => b.onclick = () => drugSheet(b.dataset.k));
+  $("#dFind").oninput = renderDrugs;
+}
+function drugSheet(k) {
+  const d = META.drugs.find(x => x.k === k), wt = (STATE.wt || META.wt || 0);
+  const def = d.dose ? +((d.dose[0] + d.dose[1]) / 2).toFixed(3) : 1;
+  openSheet(`<h3>${esc(d.n)}</h3><p class="note">${esc(d.sub || "")}${d.rt ? " · " + esc(d.rt) : ""}${d.conc ? ` · ${d.conc} ${esc(d.u)}/mL` : ""}</p>
+    <label class="lbl" for="sDose">${d.cri ? "Rate" : "Dose"} (${esc(d.u)}${d.cri ? "" : "/kg"})${d.dose ? ` · ${d.dose[0] === d.dose[1] ? "usual " + d.dose[0] : "range " + d.dose[0] + "–" + d.dose[1]}` : ""}</label>
+    <input type="number" inputmode="decimal" id="sDose" step="any" value="${def}">
+    <div class="calc" id="sCalc"></div>
+    <div class="grid2" style="margin-top:14px">${d.cri ? '<button class="btn" id="sStop">Stop CRI</button>' : '<button class="btn" id="sCancel">Cancel</button>'}<button class="btn pri" id="sSend">Request</button></div>`);
+  const calc = () => { const x = +$("#sDose").value; if (d.cri) { $("#sCalc").textContent = `${x} ${d.u} for ${wt} kg`; return; }
+    const amt = x * wt, ml = d.conc ? amt / d.conc : null; $("#sCalc").textContent = `${x} ${d.u}/kg × ${wt} kg = ${amt < 10 ? amt.toFixed(2) : amt.toFixed(1)} ${d.u}${ml != null ? ` = ${ml.toFixed(2)} mL` : ""}`; };
+  $("#sDose").oninput = calc; calc();
+  $("#sSend").onclick = () => { const x = +$("#sDose").value; if (!(x > 0)) { $("#sCalc").textContent = "Enter a dose above 0."; return; } send("drug", { k, dose: x }); closeSheet(); };
+  if ($("#sStop")) $("#sStop").onclick = () => { send("drug", { k, dose: 0 }); closeSheet(); };
+  if ($("#sCancel")) $("#sCancel").onclick = closeSheet;
+}
+function openSheet(html) { $("#sheetIn").innerHTML = html; $("#sheet").classList.remove("hidden"); }
+function closeSheet() { $("#sheet").classList.add("hidden"); }
+$("#sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
+
+/* ---------- machine & ventilator (anesthetist) ---------- */
+const MDRAFT = {};
+function renderMachine() {
+  const c = $("#mCard"); if (!c || ME.role !== "anesthetist") return;
+  if (document.activeElement && c.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+  const s = STATE, ag = s.agent === "sevo" ? "Sevoflurane" : "Isoflurane";
+  const V = (k, def) => MDRAFT[k] != null ? MDRAFT[k] : (s[k] != null ? s[k] : def);
+  const rows = [["vap", `${ag} vaporizer`, "%", .25, 0, 5, 2], ["o2", "O₂ flow", "L/min", .5, 0, 10, 1], ["rate", "Ventilator BPM", "breaths/min", 1, 4, 40, 0],
+    ["tv", "Tidal volume", "mL", 25, 50, 1000, 0], ["peep", "PEEP", "cmH₂O", 1, 0, 20, 0], ["it", "I-Time", "s", .1, .5, 3, 1]];
+  c.innerHTML = `<h3>Machine &amp; ventilator</h3><p class="note">Adjust, then tap Send. Current settings come from the instructor's machine.</p>` +
+    rows.map(([k, l, u, st, mn, mx, dp]) => { const cur = s[k] != null ? (+s[k]).toFixed(dp) : "—";
+      return `<div class="stepper"><span class="n">${l}<small>now ${cur} ${u}</small></span><button class="pm" data-k="${k}" data-d="${-st}" data-mn="${mn}" data-mx="${mx}" data-dp="${dp}" aria-label="Lower ${l}">−</button><span class="v" id="mv_${k}">${(+V(k, mn)).toFixed(dp)}</span><button class="pm" data-k="${k}" data-d="${st}" data-mn="${mn}" data-mx="${mx}" data-dp="${dp}" aria-label="Raise ${l}">+</button></div>
+        ${MDRAFT[k] != null && (s[k] == null || (+MDRAFT[k]).toFixed(dp) !== (+s[k]).toFixed(dp)) ? `<button class="btn pri wide" data-send="${k}" style="margin:6px 0 4px">Send ${l.toLowerCase()} ${(+MDRAFT[k]).toFixed(dp)} ${u}</button>` : ""}`; }).join("") +
+    `<div class="grid2" style="margin-top:12px"><button class="btn" data-m="vent" data-v="ippv">Ventilator ON</button><button class="btn" data-m="vent" data-v="spont">Ventilator OFF</button>
+      <button class="btn" data-m="breath">Manual breath</button><button class="btn" data-m="flush">O₂ flush</button>
+      <button class="btn" data-m="popoff" data-v="1">Open pop-off</button><button class="btn" data-m="popoff" data-v="0">Close pop-off</button></div>
+     <p class="note">Ventilator now: <b>${s.vent === "ippv" ? `ON · ${s.rate} BPM` : s.vent ? "OFF (spontaneous)" : "—"}</b></p>`;
+  $$("#mCard .pm").forEach(b => b.onclick = () => { const k = b.dataset.k, dp = +b.dataset.dp; const cur = +(MDRAFT[k] != null ? MDRAFT[k] : (s[k] != null ? s[k] : b.dataset.mn));
+    MDRAFT[k] = +Math.min(+b.dataset.mx, Math.max(+b.dataset.mn, cur + +b.dataset.d)).toFixed(dp); renderMachine(); });
+  $$("#mCard [data-send]").forEach(b => b.onclick = () => { const k = b.dataset.send; send("machine", { [k]: MDRAFT[k] }); delete MDRAFT[k]; renderMachine(); });
+  $$("#mCard [data-m]").forEach(b => b.onclick = () => { const m = b.dataset.m; send("machine", { [m]: m === "vent" ? b.dataset.v : m === "popoff" ? b.dataset.v === "1" : true }); });
+}
+
+/* ---------- calls (team leader) ---------- */
+function renderCalls() {
+  const S1 = ["Please ease the retractor", "Please pause — the patient is unstable", "Can we place an intercostal block?", "How much longer until closure?", "We're ready to wean him off the ventilator"];
+  const T1 = ["Check the O₂ supply, circuit and ETT", "Draw up lidocaine", "Draw up an analgesic bolus", "Turn the PEEP up", "Start supporting his ventilation", "Get an ABG, please"];
+  $("#cSurg").innerHTML = S1.map(t => `<button class="item" data-to="Surgeon">${esc(t)}<span aria-hidden="true">›</span></button>`).join("");
+  $("#cTeam").innerHTML = T1.map(t => `<button class="item" data-to="Team">${esc(t)}<span aria-hidden="true">›</span></button>`).join("");
+  $$("#pCalls .item").forEach(b => b.onclick = () => send("call", { text: b.firstChild.textContent, to: b.dataset.to }));
+  $("#cSend").onclick = () => { const t = $("#cText").value.trim(); if (!t) return; send("call", { text: t.slice(0, 140), to: "" }); $("#cText").value = ""; };
+}
+
+/* ---------- checks (everyone) ---------- */
+function wireChecks() { $$("[data-chk]").forEach(b => b.onclick = () => send("check", { what: b.dataset.chk })); }
+
+/* ---------- anesthesia record (monitoring nurse) ---------- */
+function wireRecord() {
+  $("#rSave").onclick = () => {
+    const g = id => $(id).value.trim();
+    const e = { ts: Date.now(), clock: STATE.clock || "", name: ME.name, hr: g("#rHR"), bp: g("#rBP"), spo2: g("#rSp"), etco2: g("#rCo"), rr: g("#rRR"), temp: g("#rT"), iso: g("#rIso"), o2: g("#rO2"), note: g("#rNote").slice(0, 120) };
+    if (!(e.hr || e.bp || e.spo2 || e.etco2 || e.rr || e.temp || e.note)) { toast("Enter at least one value."); return; }
+    bus.push("record/" + ME.aid, e); ["#rHR", "#rBP", "#rSp", "#rCo", "#rRR", "#rT", "#rNote"].forEach(id => $(id).value = ""); toast("Entry saved");
+  };
+}
+function renderRecs() {
+  const r = Object.values(RECS).sort((a, b) => b.ts - a.ts);
+  $("#rList").innerHTML = r.length ? `<table class="tbl"><thead><tr><th>Time</th><th>HR</th><th>BP</th><th>SpO₂</th><th>EtCO₂</th><th>RR</th><th>T</th></tr></thead><tbody>` +
+    r.map(e => `<tr><td>${esc(e.clock)}</td><td>${esc(e.hr)}</td><td>${esc(e.bp)}</td><td>${esc(e.spo2)}</td><td>${esc(e.etco2)}</td><td>${esc(e.rr)}</td><td>${esc(e.temp)}</td></tr>`).join("") + "</tbody></table>" : "None yet.";
+}
+</script>
+</body>
+</html>
