@@ -6,155 +6,322 @@
 <meta name="theme-color" content="#0b1218">
 <title>PLANE Live — Join</title>
 <style>
-/* Mobile-first: one column, big touch targets, a sticky vote banner, a bottom tab bar per role */
+/* Mobile-first. One column, thumb-sized targets, a sticky vote banner, a bottom
+   tab bar per role. Every action carries an emoji so it can be found by shape at
+   a glance under time pressure — the emoji is decorative and aria-hidden, the
+   words always carry the meaning. Each role themes the whole page in its own
+   colour so a glance tells you which job you are holding. */
 :root{
-  --bg:#f3f5f7; --paper:#fff; --ink:#14202a; --muted:#5d6c79; --line:#dbe2e8;
-  --acc:#1d6fd6; --acc-ink:#fff; --acc-soft:#e7f0fc; --ok:#13804f; --ok-soft:#e3f4ec; --warn:#a86a00; --warn-soft:#fbf2df; --bad:#b4362c; --bad-soft:#fbe8e6;
-  --mon:#0b1218;
-  --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --bg:#eef1f5; --bg2:#f7f9fb; --paper:#fff; --ink:#111c25; --muted:#5d6c79; --line:#dde4ea;
+  --acc:#1d6fd6; --acc2:#4f9bff; --acc-ink:#fff; --acc-soft:#e7f0fc;
+  --ok:#0f7a4a; --ok-soft:#e1f4ea; --warn:#a2650b; --warn-soft:#fcf3e1; --bad:#b4362c; --bad-soft:#fbe8e6;
+  --shadow:0 1px 2px rgba(16,32,48,.06),0 8px 24px -12px rgba(16,32,48,.25);
+  --shadow-lg:0 10px 40px -12px rgba(16,32,48,.38);
+  --r:16px;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
-@media (prefers-color-scheme:dark){:root{
-  --bg:#0d141a; --paper:#151e26; --ink:#e6edf3; --muted:#98a8b6; --line:#25323e;
-  --acc:#5b9bff; --acc-ink:#071018; --acc-soft:#16253d; --ok:#45c98a; --ok-soft:#102a1f; --warn:#e6b04c; --warn-soft:#2b2312; --bad:#ff7b6e; --bad-soft:#2e1614; color-scheme:dark}}
+/* role identity — set on <body data-role> at join */
+body[data-role=anesthetist]{--acc:#1d6fd6;--acc2:#5aa0ff;--acc-soft:#e7f0fc}
+body[data-role=nurse]{--acc:#0d8a7d;--acc2:#2fc2b0;--acc-soft:#dff5f1}
+body[data-role=leader]{--acc:#b4600a;--acc2:#f0a13c;--acc-soft:#fdf0dd}
+body[data-role=observer]{--acc:#6d42c8;--acc2:#a07bf0;--acc-soft:#efe8fd}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a1016; --bg2:#0e161d; --paper:#151f28; --ink:#e8eff5; --muted:#93a4b3; --line:#243240;
+    --acc:#5b9bff; --acc2:#8bbcff; --acc-ink:#06121e; --acc-soft:#16253d;
+    --ok:#4ed398; --ok-soft:#0f2a20; --warn:#ecb75c; --warn-soft:#2b2312; --bad:#ff8577; --bad-soft:#2e1614;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+    --shadow-lg:0 10px 40px -10px rgba(0,0,0,.8);
+    color-scheme:dark}
+  body[data-role=anesthetist]{--acc:#5b9bff;--acc2:#93c0ff;--acc-soft:#13243d}
+  body[data-role=nurse]{--acc:#36c9b5;--acc2:#79e3d5;--acc-soft:#0c2a27}
+  body[data-role=leader]{--acc:#f0a63f;--acc2:#f8c87f;--acc-soft:#2e2211}
+  body[data-role=observer]{--acc:#a583f5;--acc2:#c3aafa;--acc-soft:#221a3f}
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--f)}
-body{padding:env(safe-area-inset-top,0) max(14px,env(safe-area-inset-right,0px)) calc(84px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
-h1,h2,h3{margin:0;line-height:1.2}
+html,body{margin:0;color:var(--ink);font:400 16px/1.45 var(--f)}
+body{
+  background:
+    radial-gradient(900px 420px at 110% -8%, color-mix(in srgb,var(--acc) 16%,transparent), transparent 70%),
+    radial-gradient(700px 360px at -20% 4%, color-mix(in srgb,var(--acc2) 13%,transparent), transparent 68%),
+    linear-gradient(var(--bg2),var(--bg) 320px);
+  background-attachment:fixed;
+  padding:env(safe-area-inset-top,0) max(14px,env(safe-area-inset-right,0px)) calc(92px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
+}
+h1,h2,h3{margin:0;line-height:1.18;letter-spacing:-.015em}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);margin:0 -2px}
-.top .t{flex:1;min-width:0}.top .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .t span{font-size:13px;color:var(--muted)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
-.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
-input[type=text],input[type=number],textarea,select{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:12px;font-size:16px}
-input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-weight:600}
-.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.em{font-style:normal;line-height:1;flex:none}          /* emoji carrier, always aria-hidden */
+
+/* ---------- top bar ---------- */
+.top{
+  position:sticky;top:0;z-index:20;margin:0 -2px;padding:11px 12px 10px;
+  display:flex;align-items:center;gap:10px;
+  background:color-mix(in srgb,var(--bg2) 86%,transparent);
+  backdrop-filter:saturate(1.5) blur(14px);-webkit-backdrop-filter:saturate(1.5) blur(14px);
+  border-bottom:1px solid var(--line);border-radius:0 0 14px 14px;
+}
+.top .mark{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:16px;
+  background:linear-gradient(140deg,var(--acc),var(--acc2));box-shadow:var(--shadow)}
+.top .t{flex:1;min-width:0}
+.top .t b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .t span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.clockchip{font:700 13px var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 10px;flex:none}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--muted) 22%,transparent)}
+.dot.on{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent);animation:pulse 2.4s ease-in-out infinite}
+.dot.off{background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 25%,transparent)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* ---------- cards ---------- */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-top:12px;box-shadow:var(--shadow);animation:rise .28s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.card h3{font-size:16.5px;display:flex;align-items:center;gap:8px}
+.lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:13px 0 6px;letter-spacing:.02em;text-transform:uppercase}
+input[type=text],input[type=number],textarea,select{width:100%;border:1.5px solid var(--line);background:var(--bg2);border-radius:12px;padding:12px;font-size:16px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2.5px solid var(--acc);outline-offset:1px}
+.note{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 16px;
+  border-radius:13px;border:1.5px solid var(--line);background:var(--paper);font-weight:650;transition:transform .09s,box-shadow .18s}
+.btn:active{transform:scale(.975)}
+.btn.pri{background:linear-gradient(140deg,var(--acc),var(--acc2));color:var(--acc-ink);border-color:transparent;box-shadow:0 6px 18px -8px var(--acc)}
 .btn.wide{width:100%}
-.btn:disabled{opacity:.45}
+.btn:disabled{opacity:.42;transform:none}
+.btn .em{font-size:19px}
+
+/* ---------- join screen ---------- */
+.hero{text-align:center;padding:22px 10px 4px}
+.hero .big{font-size:44px;line-height:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
+.hero h2{font-size:24px;margin-top:12px}
+.hero p{font-size:14.5px;color:var(--muted);margin:8px auto 0;max-width:34ch}
 .roles{display:grid;gap:10px}
-.role{text-align:left;display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--paper)}
-.role b{font-size:16px}.role span{font-size:13.5px;color:var(--muted)}
-.role[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft)}
-.vote{position:sticky;top:58px;z-index:15;background:var(--acc-soft);border:2px solid var(--acc);border-radius:14px;padding:12px;margin-top:12px}
-.vote h3{font-size:15px;margin-bottom:8px}
-.vote .opt{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin-top:8px;min-height:48px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper)}
-.vote .opt[aria-pressed=true]{border:2px solid var(--acc);font-weight:700}
-.vote .res{height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.vote .res i{display:block;height:100%;background:var(--acc)}
+.role{text-align:left;display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:12px;padding:13px 14px;
+  border-radius:14px;border:2px solid var(--line);background:var(--paper);transition:transform .1s,border-color .15s,background .15s}
+.role:active{transform:scale(.985)}
+.role .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:23px;background:var(--bg2);border:1px solid var(--line)}
+.role b{display:block;font-size:16px}
+.role span.d{font-size:13px;color:var(--muted);display:block;line-height:1.3}
+.role .tick{font-size:19px;opacity:0;transition:opacity .15s}
+.role[aria-pressed=true]{border-color:var(--rc,var(--acc));background:var(--rcs,var(--acc-soft))}
+.role[aria-pressed=true] .ic{background:var(--rc,var(--acc));border-color:transparent}
+.role[aria-pressed=true] .tick{opacity:1}
+
+/* ---------- vote ---------- */
+.vote{position:sticky;top:62px;z-index:15;margin-top:12px;border-radius:var(--r);overflow:hidden;
+  box-shadow:var(--shadow-lg);border:2px solid var(--acc);background:var(--paper);animation:rise .3s ease both}
+.vote .vh{display:flex;align-items:center;gap:8px;padding:10px 14px;font:800 12px var(--f);letter-spacing:.12em;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--acc-ink)}
+.vote.live .vh .em{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.vote .vq{font:700 17.5px/1.3 var(--f);padding:12px 14px 2px}
+.vote .opts{padding:6px 10px 12px;display:flex;flex-direction:column;gap:8px}
+.vote .opt{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;width:100%;text-align:left;
+  min-height:54px;padding:9px 11px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);font-size:15.5px;transition:transform .09s}
+.vote .opt:active{transform:scale(.98)}
+.vote .opt .ab{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:800 15px var(--f);
+  background:var(--paper);border:1.5px solid var(--line);color:var(--muted)}
+.vote .opt[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft);font-weight:700}
+.vote .opt[aria-pressed=true] .ab{background:var(--acc);color:var(--acc-ink);border-color:transparent}
+.vote .opt:disabled{opacity:1}
+.vote .res{height:7px;border-radius:4px;background:var(--line);margin:-2px 11px 0;overflow:hidden}
+.vote .res i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s ease}
+.vote .win{box-shadow:inset 0 0 0 2px var(--ok)}
+
+/* ---------- lists ---------- */
 .list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);min-height:52px}
+.item{display:grid;grid-template-columns:38px 1fr 14px;align-items:center;gap:11px;width:100%;text-align:left;
+  padding:11px 12px;border-radius:13px;border:1.5px solid var(--line);background:var(--paper);min-height:56px;transition:transform .09s}
+.item:active{transform:scale(.985)}
+.item .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:var(--bg2);border:1px solid var(--line)}
+.item b{font-size:15.5px;display:block}
 .item small{display:block;color:var(--muted);font-size:12.5px}
-.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-.seg button{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:14px;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.row{display:flex;gap:8px;align-items:center}
-.stepper{display:grid;grid-template-columns:1fr auto 72px auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.stepper:last-child{border-bottom:0}
-.stepper .n{font-weight:600}.stepper .n small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
-.stepper .v{text-align:center;font:700 18px var(--mono)}
-.stepper .pm{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:22px;font-weight:700}
+.item .ch{color:var(--muted);font-size:17px}
+.seg{display:flex;gap:7px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;
+  border:1.5px solid var(--line);background:var(--paper);font-size:14px;font-weight:650}
+.seg button[aria-pressed=true]{background:linear-gradient(140deg,var(--acc),var(--acc2));color:var(--acc-ink);border-color:transparent}
+
+/* ---------- steppers ---------- */
+.stepper{display:grid;grid-template-columns:30px 1fr 46px 70px 46px;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.stepper:last-of-type{border-bottom:0}
+.stepper .em{font-size:19px;text-align:center}
+.stepper .n{font-weight:650;font-size:14.5px}.stepper .n small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.stepper .v{text-align:center;font:800 19px var(--mono);color:var(--acc)}
+.stepper .pm{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);font-size:23px;font-weight:700;transition:transform .09s}
+.stepper .pm:active{transform:scale(.92)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.check{min-height:72px;flex-direction:column;font-size:14.5px}
-.req{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper)}
-.req .s{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.s.pending{color:var(--warn)}.s.approved{color:var(--ok)}.s.declined{color:var(--bad)}
-.req .r{margin-top:4px;font-size:14.5px}
-.note{font-size:13.5px;color:var(--muted);margin:8px 0 0}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--paper);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
-.tabs button{flex:1;min-height:52px;border:0;background:none;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.grid3 label{font-size:12px;font-weight:650;color:var(--muted)}
+.grid3 input{margin-top:3px}
+.check{min-height:84px;flex-direction:column;gap:7px;font-size:14px;text-align:center;line-height:1.25}
+.check .em{font-size:25px}
+
+/* ---------- my requests ---------- */
+.req{padding:11px 13px;border-radius:13px;border:1.5px solid var(--line);background:var(--paper);border-left:4px solid var(--line)}
+.req.pending{border-left-color:var(--warn);background:linear-gradient(90deg,var(--warn-soft),var(--paper) 42%)}
+.req.approved{border-left-color:var(--ok);background:linear-gradient(90deg,var(--ok-soft),var(--paper) 42%)}
+.req.declined{border-left-color:var(--bad);background:linear-gradient(90deg,var(--bad-soft),var(--paper) 42%)}
+.req .s{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.req.pending .s{color:var(--warn)}.req.approved .s{color:var(--ok)}.req.declined .s{color:var(--bad)}
+.req .w{margin-top:3px;font-size:15px;font-weight:650}
+.req .r{margin-top:4px;font-size:14px;color:var(--ink)}
+
+/* ---------- tabs ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:4px;
+  background:color-mix(in srgb,var(--paper) 98%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);
+  padding:7px max(8px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabs button{flex:1;min-height:56px;border:0;background:none;border-radius:13px;font-size:11.5px;font-weight:700;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;transition:color .15s,background .15s}
+.tabs button .em{font-size:21px;transition:transform .18s}
 .tabs button[aria-selected=true]{color:var(--acc);background:var(--acc-soft)}
-.tabs .badge{font:700 11px var(--mono);background:var(--warn);color:#fff;border-radius:999px;padding:0 6px;margin-left:3px}
-.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
-.sheet .in{background:var(--paper);width:100%;border-radius:18px 18px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-height:90vh;overflow:auto}
-.calc{font:600 15px var(--mono);background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:10px}
-.toast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--paper);border-radius:12px;padding:12px 14px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
-.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl th,.tbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}.tbl th{color:var(--muted);font-weight:600;font-size:12px}
-.err{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:12px;margin-top:12px}
-@media (min-width:640px){body{max-width:560px;margin:0 auto}}
+.tabs button[aria-selected=true] .em{transform:translateY(-1px) scale(1.12)}
+.tabs .badge{position:absolute;top:5px;right:calc(50% - 22px);font:800 10.5px var(--mono);background:var(--warn);color:#fff;border-radius:999px;min-width:17px;padding:1px 4px;text-align:center}
+
+/* ---------- sheet, toast, misc ---------- */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(6,14,22,.5);display:flex;align-items:flex-end;animation:fade .2s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet .in{background:var(--paper);width:100%;border-radius:22px 22px 0 0;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  max-height:90vh;overflow:auto;box-shadow:var(--shadow-lg);animation:up .26s cubic-bezier(.2,.8,.3,1) both}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.sheet h3{font-size:19px;display:flex;align-items:center;gap:9px}
+.calc{font:700 15px var(--mono);background:linear-gradient(140deg,var(--acc-soft),var(--bg2));color:var(--ink);
+  border:1.5px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:12px;padding:12px 13px;margin-top:11px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;
+  background:var(--ink);color:var(--bg2);border-radius:14px;padding:13px 15px;font-size:15px;font-weight:550;
+  box-shadow:var(--shadow-lg);display:flex;gap:9px;align-items:center;animation:rise .22s ease both}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th,.tbl td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+.tbl th{color:var(--muted);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+.err{background:var(--bad-soft);color:var(--bad);border:1.5px solid color-mix(in srgb,var(--bad) 35%,transparent);
+  border-radius:14px;padding:13px;margin-top:12px;display:flex;gap:9px;align-items:flex-start;font-size:14.5px}
+.vitals{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.vitals span{font:650 12.5px var(--f);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+/* the eye the shared monitor is drawing, mirrored here from the console's own geometry */
+.eyecard{margin-top:10px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg2)}
+.eyecard .stage{background:linear-gradient(160deg,#101c25,#0a1319);padding:14px 16px;display:grid;place-items:center}
+.eyecard .eyesvg{width:100%;max-width:260px;height:auto;filter:drop-shadow(0 6px 16px rgba(0,0,0,.45))}
+.eyecard .pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.eyecard .pair div{background:var(--paper);padding:9px 12px}
+.eyecard .pair span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.eyecard .pair b{font-size:15px}
+.eyecard .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;background:var(--paper);border-top:1px solid var(--line)}
+.eyecard .chips span{font:650 12.5px var(--f);background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+@media (min-width:640px){body{max-width:580px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="top">
-  <span class="dot" id="dot" title="connection"></span>
+  <div class="mark" aria-hidden="true"><i class="em" id="mark">🫁</i></div>
   <div class="t"><b id="title">PLANE Live</b><span id="who">Joining…</span></div>
+  <span class="clockchip hidden" id="clock">--:--</span>
+  <span class="dot" id="dot" title="connection"></span>
 </div>
 <div id="err" class="err hidden"></div>
 
 <!-- join -->
 <section id="vJoin" class="hidden">
+  <div class="hero">
+    <div class="big" aria-hidden="true">🐕‍🦺</div>
+    <h2>Join the simulation</h2>
+    <p>You send requests; the instructor decides what reaches the patient. Keep your eyes on the shared monitor.</p>
+  </div>
   <div class="card">
-    <h2 style="font-size:20px">Join the simulation</h2>
-    <p class="note">You'll send requests to the instructor, who decides what happens to the patient. Keep watching the shared monitor.</p>
-    <label class="lbl" for="name">Your first name</label>
+    <label class="lbl" for="name">👋 Your first name</label>
     <input type="text" id="name" maxlength="24" autocomplete="given-name" placeholder="e.g. Jess">
-    <span class="lbl">Your role</span>
+    <span class="lbl">🎭 Pick your role</span>
     <div class="roles" id="roles">
-      <button class="role" data-r="anesthetist" aria-pressed="false"><b>Anesthetist</b><span>Drugs, vaporizer, O₂ and ventilator</span></button>
-      <button class="role" data-r="nurse" aria-pressed="false"><b>Monitoring nurse</b><span>Chart the anesthesia record every 5 minutes</span></button>
-      <button class="role" data-r="leader" aria-pressed="false"><b>Team leader</b><span>Call decisions to the surgeon and the team</span></button>
-      <button class="role" data-r="observer" aria-pressed="false"><b>Observer</b><span>Patient checks and votes only</span></button>
+      <button class="role" data-r="anesthetist" aria-pressed="false" style="--rc:#1d6fd6;--rcs:#e7f0fc">
+        <span class="ic" aria-hidden="true">💉</span>
+        <span><b>Anesthetist</b><span class="d">Drugs, vaporizer, O₂ and the ventilator</span></span>
+        <span class="tick" aria-hidden="true">✅</span></button>
+      <button class="role" data-r="nurse" aria-pressed="false" style="--rc:#0d8a7d;--rcs:#dff5f1">
+        <span class="ic" aria-hidden="true">📋</span>
+        <span><b>Monitoring nurse</b><span class="d">Chart the anesthesia record every 5 minutes</span></span>
+        <span class="tick" aria-hidden="true">✅</span></button>
+      <button class="role" data-r="leader" aria-pressed="false" style="--rc:#b4600a;--rcs:#fdf0dd">
+        <span class="ic" aria-hidden="true">📣</span>
+        <span><b>Team leader</b><span class="d">Call decisions to the surgeon and the team</span></span>
+        <span class="tick" aria-hidden="true">✅</span></button>
+      <button class="role" data-r="observer" aria-pressed="false" style="--rc:#6d42c8;--rcs:#efe8fd">
+        <span class="ic" aria-hidden="true">👀</span>
+        <span><b>Observer</b><span class="d">Patient checks and votes</span></span>
+        <span class="tick" aria-hidden="true">✅</span></button>
     </div>
-    <button class="btn pri wide" id="go" style="margin-top:16px" disabled>Join</button>
+    <button class="btn pri wide" id="go" style="margin-top:16px" disabled><i class="em" aria-hidden="true">🚀</i>Join</button>
   </div>
 </section>
 
 <!-- main -->
 <section id="vMain" class="hidden">
   <div id="vote" class="vote hidden"></div>
+
   <div id="pDrugs" class="pane hidden">
     <div class="card">
-      <div class="seg" id="dCls"></div>
-      <input type="text" id="dFind" placeholder="Search drugs" style="margin-top:10px" aria-label="Search drugs">
+      <h3><i class="em" aria-hidden="true">💉</i>Drug board</h3>
+      <div class="vitals" id="dWho"></div>
+      <div class="seg" id="dCls" style="margin-top:11px"></div>
+      <input type="text" id="dFind" placeholder="🔎 Search drugs" style="margin-top:10px" aria-label="Search drugs">
       <div class="list" id="dList"></div>
     </div>
   </div>
+
   <div id="pMachine" class="pane hidden">
     <div class="card" id="mCard"></div>
   </div>
+
   <div id="pRecord" class="pane hidden">
     <div class="card">
-      <h3>Anesthesia record</h3>
-      <p class="note">Read the shared monitor and chart about every 5 minutes. Case clock: <b id="rClock">--:--</b></p>
-      <div class="grid3" style="margin-top:6px">
-        <label>HR<input type="number" inputmode="numeric" id="rHR"></label>
-        <label>BP<input type="text" inputmode="numeric" id="rBP" placeholder="112/62"></label>
-        <label>SpO₂<input type="number" inputmode="numeric" id="rSp"></label>
-        <label>EtCO₂<input type="number" inputmode="numeric" id="rCo"></label>
-        <label>RR<input type="number" inputmode="numeric" id="rRR"></label>
-        <label>Temp °F<input type="number" inputmode="decimal" id="rT"></label>
-        <label>Iso %<input type="number" inputmode="decimal" id="rIso"></label>
-        <label>O₂ L/min<input type="number" inputmode="decimal" id="rO2"></label>
+      <h3><i class="em" aria-hidden="true">📋</i>Anesthesia record</h3>
+      <p class="note">Read the shared monitor and chart about every 5 minutes.</p>
+      <div class="grid3" style="margin-top:10px">
+        <label>❤️ HR<input type="number" inputmode="numeric" id="rHR"></label>
+        <label>🩸 BP<input type="text" inputmode="numeric" id="rBP" placeholder="112/62"></label>
+        <label>💙 SpO₂<input type="number" inputmode="numeric" id="rSp"></label>
+        <label>🌫️ EtCO₂<input type="number" inputmode="numeric" id="rCo"></label>
+        <label>🫁 RR<input type="number" inputmode="numeric" id="rRR"></label>
+        <label>🌡️ Temp °F<input type="number" inputmode="decimal" id="rT"></label>
+        <label>🎛️ Agent %<input type="number" inputmode="decimal" id="rIso"></label>
+        <label>💨 O₂ L/min<input type="number" inputmode="decimal" id="rO2"></label>
       </div>
-      <label class="lbl" for="rNote">Note (optional)</label>
+      <label class="lbl" for="rNote">📝 Note (optional)</label>
       <input type="text" id="rNote" maxlength="120" placeholder="e.g. VPCs, fentanyl bolus given">
-      <button class="btn pri wide" id="rSave" style="margin-top:12px">Save entry</button>
+      <button class="btn pri wide" id="rSave" style="margin-top:12px"><i class="em" aria-hidden="true">💾</i>Save entry</button>
     </div>
-    <div class="card"><h3>Your entries</h3><div id="rList" class="note">None yet.</div></div>
+    <div class="card"><h3><i class="em" aria-hidden="true">🕒</i>Your entries</h3><div id="rList" class="note">None yet.</div></div>
   </div>
+
   <div id="pCalls" class="pane hidden">
-    <div class="card"><h3>To the surgeon</h3><div class="list" id="cSurg"></div></div>
-    <div class="card"><h3>To the team</h3><div class="list" id="cTeam"></div></div>
-    <div class="card"><label class="lbl" for="cText" style="margin-top:0">Say something else</label>
-      <div class="row"><input type="text" id="cText" maxlength="140" placeholder="Type a call"><button class="btn pri" id="cSend">Send</button></div></div>
+    <div class="card"><h3><i class="em" aria-hidden="true">🔪</i>To the surgeon</h3><div class="list" id="cSurg"></div></div>
+    <div class="card"><h3><i class="em" aria-hidden="true">👥</i>To the team</h3><div class="list" id="cTeam"></div></div>
+    <div class="card"><label class="lbl" for="cText" style="margin-top:0">💬 Say something else</label>
+      <div style="display:flex;gap:8px"><input type="text" id="cText" maxlength="140" placeholder="Type a call">
+        <button class="btn pri" id="cSend" style="flex:none"><i class="em" aria-hidden="true">📤</i></button></div></div>
   </div>
+
   <div id="pChecks" class="pane hidden">
     <div class="card">
-      <h3>Check the patient</h3>
+      <h3><i class="em" aria-hidden="true">🔍</i>Check the patient</h3>
       <p class="note">Findings come back to your phone. Some also show on the shared monitor.</p>
-      <div class="grid2" style="margin-top:10px">
-        <button class="btn check" data-chk="eyes">Eyes &amp; reflexes</button>
-        <button class="btn check" data-chk="ausc">Auscultate chest</button>
-        <button class="btn check" data-chk="mm">Gums &amp; CRT</button>
-        <button class="btn check" data-chk="vap">Vaporizer &amp; O₂</button>
-        <button class="btn check" data-chk="abg" style="grid-column:1/-1">Request an arterial blood gas</button>
+      <div class="grid2" style="margin-top:11px">
+        <button class="btn check" data-chk="eyes"><i class="em" aria-hidden="true">👁️</i>Eyes &amp; reflexes</button>
+        <button class="btn check" data-chk="ausc"><i class="em" aria-hidden="true">🩺</i>Auscultate chest</button>
+        <button class="btn check" data-chk="mm"><i class="em" aria-hidden="true">👄</i>Gums &amp; CRT</button>
+        <button class="btn check" data-chk="vap"><i class="em" aria-hidden="true">🎛️</i>Vaporizer &amp; O₂</button>
+        <button class="btn check" data-chk="abg" style="grid-column:1/-1;min-height:62px;flex-direction:row"><i class="em" aria-hidden="true">🩸</i>Request an arterial blood gas</button>
       </div>
     </div>
   </div>
+
   <div id="pMine" class="pane hidden">
-    <div class="card"><h3>Your requests</h3><div class="list" id="mine"><p class="note">Nothing sent yet.</p></div></div>
+    <div class="card"><h3><i class="em" aria-hidden="true">📨</i>Your requests</h3><div class="list" id="mine"><p class="note">Nothing sent yet.</p></div></div>
   </div>
 </section>
 
@@ -174,6 +341,21 @@ let CFG = null; try { if (P.get("c")) CFG = JSON.parse(decodeURIComponent(escape
 // identity is per browser tab (sessionStorage): survives a reload, and several test phones can share one computer
 const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
 const ROLES = { anesthetist: "Anesthetist", nurse: "Monitoring nurse", leader: "Team leader", observer: "Observer" };
+const ROLE_EM = { anesthetist: "💉", nurse: "📋", leader: "📣", observer: "👀" };
+/* emoji are decorative wayfinding only — every one is aria-hidden and the words carry the meaning */
+const CLS_EM = { premed: "💤", induction: "⚡", rescue: "🚨", cri: "💧", all: "🗂️" };
+/* The class chip says which drawer you are in; the row icon says what the drug DOES,
+   so a list of eight opioids doesn't come out as eight identical pictures. Deliberately
+   repeated where the action repeats: an opioid CRI carries the opioid icon. */
+const SUB_EM = {
+  "Opioid": "🌙", "Analgesic CRI": "🌙",
+  "Sedative / tranquilizer": "😴", "TIVA maintenance": "😴",
+  "Anticholinergic": "💓", "Antiemetic / NSAID": "💊",
+  "Injectable": "⚡", "Cardiovascular": "🚑", "Antiarrhythmic": "〰️",
+  "Reversal": "↩️", "Fluids": "💧", "Vasoactive": "📈"
+};
+const drugEm = d => SUB_EM[d.sub] || CLS_EM[d.cls] || "💊";
+const CHK = { eyes: ["👁️", "Eyes & reflexes"], ausc: ["🩺", "Auscultate chest"], mm: ["👄", "Gums & CRT"], vap: ["🎛️", "Vaporizer & O₂"], abg: ["🩸", "Arterial blood gas"] };
 const ME = { aid: store.get("planelive-aid-" + CODE) || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)), name: "", role: "" };
 store.set("planelive-aid-" + CODE, ME.aid);
 let bus = null, META = null, STATE = {}, VOTE = null, MYVOTE = {}, REQS = {}, FEED = {}, RECS = {};
@@ -181,6 +363,7 @@ let bus = null, META = null, STATE = {}, VOTE = null, MYVOTE = {}, REQS = {}, FE
 function liveId(n) { const a = "abcdefghjkmnpqrstuvwxyz23456789"; let s = ""; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
 function clone(v) { return v === undefined ? null : JSON.parse(JSON.stringify(v)); }
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("load")); document.head.appendChild(s); }); }
+function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
 /* same API as the console: Firebase Realtime Database, or a local test bus */
 async function makeBus() {
@@ -221,8 +404,9 @@ async function makeBus() {
 }
 
 function setDot(s) { const d = $("#dot"); d.className = "dot " + s; d.title = s === "on" ? "Connected" : "Reconnecting…"; }
-function fail(t) { const e = $("#err"); e.textContent = t; e.classList.remove("hidden"); }
-let toastT; function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.add("hidden"), 4200); }
+function fail(t) { const e = $("#err"); e.innerHTML = `<i class="em" aria-hidden="true">⚠️</i><span>${esc(t)}</span>`; e.classList.remove("hidden"); }
+let toastT; function toast(t, em) { const e = $("#toast"); e.innerHTML = `<i class="em" aria-hidden="true">${em || "✅"}</i><span>${esc(t)}</span>`;
+  e.classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.add("hidden"), 4200); }
 
 /* ---------- boot ---------- */
 (async function boot() {
@@ -238,8 +422,10 @@ let toastT; function toast(t) { const e = $("#toast"); e.textContent = t; e.clas
     if (m.open === false) fail("The instructor has ended this session. Thanks for taking part!");
     renderDrugs();
   });
-  bus.on("state", s => { STATE = s || {}; renderMachine(); $("#rClock").textContent = STATE.clock || "--:--"; });
-  bus.on("vote", v => { VOTE = v; renderVote(); });
+  bus.on("state", s => { STATE = s || {}; renderMachine(); renderWho();
+    const c = $("#clock"); c.textContent = STATE.clock || "--:--"; c.classList.toggle("hidden", !STATE.clock); });
+  bus.on("vote", v => { const fresh = v && (!VOTE || VOTE.id !== v.id); VOTE = v; renderVote();
+    if (fresh && v.open) { buzz(60); toast("A vote is open — tap your answer", "🗳️"); } });
   const saved = store.get("planelive-me-" + CODE);
   if (saved) { try { Object.assign(ME, JSON.parse(saved)); } catch (e) {} }
   if (ME.name && ME.role) enter(); else showJoin();
@@ -248,30 +434,54 @@ let toastT; function toast(t) { const e = $("#toast"); e.textContent = t; e.clas
 function showJoin() {
   $("#vJoin").classList.remove("hidden"); $("#who").textContent = "Code " + CODE;
   const ok = () => { $("#go").disabled = !($("#name").value.trim() && ME.role); };
-  $$("#roles .role").forEach(b => b.onclick = () => { ME.role = b.dataset.r; $$("#roles .role").forEach(x => x.setAttribute("aria-pressed", x === b)); ok(); });
+  $$("#roles .role").forEach(b => b.onclick = () => {
+    ME.role = b.dataset.r; document.body.dataset.role = ME.role; $("#mark").textContent = ROLE_EM[ME.role] || "🫁";
+    $$("#roles .role").forEach(x => x.setAttribute("aria-pressed", x === b)); buzz(12); ok(); });
   $("#name").oninput = ok;
   $("#go").onclick = () => { ME.name = $("#name").value.trim().slice(0, 24); store.set("planelive-me-" + CODE, JSON.stringify({ name: ME.name, role: ME.role })); enter(); };
 }
 function enter() {
+  document.body.dataset.role = ME.role; $("#mark").textContent = ROLE_EM[ME.role] || "🫁";
   $("#vJoin").classList.add("hidden"); $("#vMain").classList.remove("hidden"); $("#tabs").classList.remove("hidden");
-  $("#who").textContent = `${ME.name} · ${ROLES[ME.role]} · code ${CODE}`;
+  $("#who").textContent = `${ME.name} · ${ROLES[ME.role]} · ${CODE}`;
   bus.set("attendees/" + ME.aid, { name: ME.name, role: ME.role, t: Date.now() });
   bus.onDisconnectRemove("attendees/" + ME.aid);
   bus.on("requests", v => { REQS = {}; Object.entries(v || {}).forEach(([k, r]) => { if (r && r.aid === ME.aid) REQS[k] = r; }); renderMine(); });
-  bus.on("feed/" + ME.aid, v => { const before = FEED; FEED = v || {}; Object.keys(FEED).forEach(k => { if (!before[k] && Object.keys(before).length + 1 > 0 && FEED[k].t > Date.now() - 15000) toast(FEED[k].text); }); renderMine(); });
+  bus.on("feed/" + ME.aid, v => { const before = FEED; FEED = v || {};
+    Object.keys(FEED).forEach(k => {
+      if (before[k] || !(FEED[k].t > Date.now() - 15000)) return;
+      buzz(30);
+      if (FEED[k].eye) { $("#toast").classList.add("hidden"); openSheet(`<h3><i class="em" aria-hidden="true">👁️</i>Eyes &amp; reflexes</h3>
+        <p class="note">${esc(FEED[k].text)}</p>${eyeCard(FEED[k].eye)}
+        <button class="btn pri wide" id="eyeOk" style="margin-top:14px">Done</button>`); }
+      else toast(FEED[k].text, "📣");
+    }); renderMine(); });
   bus.on("record/" + ME.aid, v => { RECS = v || {}; renderRecs(); });
-  buildTabs(); renderCalls(); wireChecks(); wireRecord(); renderMachine();
+  buildTabs(); renderCalls(); wireChecks(); wireRecord(); renderMachine(); renderWho();
+}
+/* patient strip above the drug board, so the dose math has its weight on screen */
+function renderWho() {
+  const el = $("#dWho"); if (!el) return;
+  const wt = STATE.wt || (META && META.wt) || null;
+  const bits = [];
+  if (wt) bits.push(`<span>⚖️ ${esc(wt)} kg</span>`);
+  if (STATE.agent) bits.push(`<span>🎛️ ${STATE.agent === "sevo" ? "Sevo" : "Iso"} ${STATE.vap != null ? (+STATE.vap).toFixed(2) + " %" : ""}</span>`);
+  if (STATE.o2 != null) bits.push(`<span>💨 O₂ ${(+STATE.o2).toFixed(1)} L/min</span>`);
+  if (STATE.vent) bits.push(`<span>🫁 ${STATE.vent === "ippv" ? "Vent on" : "Spontaneous"}</span>`);
+  el.innerHTML = bits.join("");
 }
 
 /* ---------- tabs per role ---------- */
-const TABS = { anesthetist: [["pDrugs", "Drugs"], ["pMachine", "Machine"], ["pChecks", "Checks"], ["pMine", "My requests"]],
-  nurse: [["pRecord", "Record"], ["pChecks", "Checks"], ["pMine", "My requests"]],
-  leader: [["pCalls", "Calls"], ["pChecks", "Checks"], ["pMine", "My requests"]],
-  observer: [["pChecks", "Checks"], ["pMine", "My requests"]] };
+const TABS = {
+  anesthetist: [["pDrugs", "Drugs", "💉"], ["pMachine", "Machine", "🎛️"], ["pChecks", "Checks", "🔍"], ["pMine", "Sent", "📨"]],
+  nurse: [["pRecord", "Record", "📋"], ["pChecks", "Checks", "🔍"], ["pMine", "Sent", "📨"]],
+  leader: [["pCalls", "Calls", "📣"], ["pChecks", "Checks", "🔍"], ["pMine", "Sent", "📨"]],
+  observer: [["pChecks", "Checks", "🔍"], ["pMine", "Sent", "📨"]]
+};
 function buildTabs() {
   const t = TABS[ME.role] || TABS.observer, nav = $("#tabs");
-  nav.innerHTML = t.map(([id, l]) => `<button role="tab" data-p="${id}" aria-selected="false"><span>${l}${id === "pMine" ? '<span class="badge hidden" id="pendN"></span>' : ""}</span></button>`).join("");
-  $$("#tabs button").forEach(b => b.onclick = () => show(b.dataset.p));
+  nav.innerHTML = t.map(([id, l, em]) => `<button role="tab" data-p="${id}" aria-selected="false"><i class="em" aria-hidden="true">${em}</i><span>${l}</span>${id === "pMine" ? '<span class="badge hidden" id="pendN"></span>' : ""}</button>`).join("");
+  $$("#tabs button").forEach(b => b.onclick = () => { buzz(8); show(b.dataset.p); });
   show(t[0][0]);
 }
 function show(id) { if (id === "pMachine") renderMachine(); $$(".pane").forEach(p => p.classList.toggle("hidden", p.id !== id)); $$("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.p === id)); window.scrollTo(0, 0); }
@@ -280,15 +490,18 @@ function show(id) { if (id === "pMachine") renderMachine(); $$(".pane").forEach(
 function send(kind, data) {
   if (!bus) return;
   bus.push("requests", { aid: ME.aid, name: ME.name, role: ME.role, kind, data, t: Date.now(), status: "pending" });
-  toast(kind === "check" ? "Checking…" : "Sent to the instructor");
+  buzz(18);
+  toast(kind === "check" ? "Checking the patient…" : "Sent to the instructor", kind === "check" ? "🔍" : "📤");
 }
 function renderMine() {
   const el = $("#mine"), ent = Object.entries(REQS).sort((a, b) => b[1].t - a[1].t);
   const pend = ent.filter(([, r]) => r.status === "pending").length, pb = $("#pendN");
   if (pb) { pb.textContent = pend; pb.classList.toggle("hidden", !pend); }
   if (!ent.length) { el.innerHTML = '<p class="note">Nothing sent yet.</p>'; return; }
-  el.innerHTML = ent.map(([k, r]) => { const f = FEED[k];
-    return `<div class="req"><div class="s ${r.status}">${r.status === "pending" ? "Waiting for instructor" : r.status}</div><div><b>${esc(describe(r))}</b></div>${f ? `<div class="r">${esc(f.text)}</div>` : ""}</div>`; }).join("");
+  const SEM = { pending: ["⏳", "Waiting for instructor"], approved: ["✅", "Approved"], declined: ["❌", "Declined"] };
+  el.innerHTML = ent.map(([k, r]) => { const f = FEED[k], s = SEM[r.status] || SEM.pending;
+    return `<div class="req ${r.status}"><div class="s"><i class="em" aria-hidden="true">${s[0]}</i>${s[1]}</div>
+      <div class="w">${esc(describe(r))}</div>${f ? `<div class="r">${esc(f.text)}</div>` : ""}${f && f.eye ? eyeCard(f.eye) : ""}</div>`; }).join("");
 }
 function describe(r) {
   const d = r.data || {};
@@ -298,21 +511,59 @@ function describe(r) {
     return ({ vap: `Vaporizer ${(+v).toFixed(2)} %`, o2: `O₂ ${(+v).toFixed(1)} L/min`, vent: v === "ippv" ? "Ventilator on" : "Ventilator off", rate: `BPM ${v}`, tv: `TV ${v} mL`,
       peep: `PEEP ${v}`, it: `I-Time ${(+v).toFixed(1)} s`, breath: "Manual breath", flush: "O₂ flush", popoff: v ? "Open pop-off" : "Close pop-off" })[k] || "Machine"; }
   if (r.kind === "call") return `“${d.text}”${d.to ? " → " + d.to : ""}`;
-  if (r.kind === "check") return ({ eyes: "Eyes & reflexes", ausc: "Auscultate chest", mm: "Gums & CRT", vap: "Vaporizer & O₂", abg: "Arterial blood gas" })[d.what] || "Check";
+  if (r.kind === "check") return (CHK[d.what] || [, "Check"])[1];
   return r.kind;
+}
+
+/* ---------- eye & reflex card (mirrors the shared monitor) ---------- */
+let eyeN = 0;
+function eyeCard(e) {
+  const cid = "eyeclip" + (++eyeN);                      // ids must be unique per card or the clips collide
+  const n = v => (isFinite(+v) ? +v : 0);
+  return `<div class="eyecard">
+    <div class="stage"><svg class="eyesvg" viewBox="0 0 130 62" aria-hidden="true">
+      <defs><clipPath id="${cid}"><path d="M8,31 Q65,3 122,31 Q65,59 8,31 Z"/></clipPath></defs>
+      <path d="M8,31 Q65,3 122,31 Q65,59 8,31 Z" fill="#0d1b24" stroke="#22323f"/>
+      <g clip-path="url(#${cid})">
+        <g transform="translate(${n(e.gx)},${n(e.gy)})">
+          <circle cx="65" cy="31" r="30" fill="#e6ded6"/>
+          <circle cx="65" cy="31" r="19" fill="#4d7d92"/>
+          <circle cx="65" cy="31" r="${n(e.pr) || 8}" fill="#05090c"/></g>
+        <rect x="${n(e.nx)}" y="0" width="62" height="62" fill="#d8c3b4" opacity=".9"/>
+      </g>
+      <path d="M8,31 Q65,3 122,31 Q65,59 8,31 Z" fill="none" stroke="#2b3f52" stroke-width="1.5"/>
+    </svg></div>
+    <div class="pair">
+      <div><span>👁️ Eye position</span><b>${esc(e.pos || "—")}</b></div>
+      <div><span>⚫ Pupil</span><b>${esc(e.pupil || "—")}</b></div>
+    </div>
+    <div class="chips">${[["😑", e.palp], ["🦷", e.jaw], ["👄", e.mm], ["⏱️", e.crt]]
+      .filter(([, v]) => v && v !== "—").map(([em, v]) => `<span><i class="em" aria-hidden="true">${em}</i> ${esc(v)}</span>`).join("")}</div>
+  </div>`;
 }
 
 /* ---------- votes ---------- */
 function renderVote() {
   const el = $("#vote");
-  if (!VOTE) { el.classList.add("hidden"); return; }
+  if (!VOTE) { el.classList.add("hidden"); el.classList.remove("live"); return; }
   const mine = MYVOTE[VOTE.id], tot = (VOTE.counts || []).reduce((a, b) => a + b, 0);
-  el.innerHTML = `<h3>${VOTE.open ? "Vote: " : "Vote closed: "}${esc(VOTE.q)}</h3>` + VOTE.opts.map((o, i) => {
-    const res = !VOTE.open && VOTE.counts ? `<div class="res"><i style="width:${tot ? Math.round(100 * VOTE.counts[i] / tot) : 0}%"></i></div>` : "";
-    return `<button class="opt" data-v="${i}" aria-pressed="${mine === i}" ${VOTE.open ? "" : "disabled"}><span>${String.fromCharCode(65 + i)}. ${esc(o)}</span>${!VOTE.open && VOTE.counts ? `<b>${VOTE.counts[i]}</b>` : mine === i ? "<b>✓</b>" : ""}</button>${res}`; }).join("") +
-    (VOTE.open ? `<p class="note">${mine != null ? "Vote sent. You can change it until the vote closes." : "Tap your answer."}</p>` : "");
+  const top = !VOTE.open && VOTE.counts ? Math.max.apply(null, VOTE.counts) : -1;
+  el.classList.toggle("live", !!VOTE.open);
+  el.innerHTML =
+    `<div class="vh"><i class="em" aria-hidden="true">${VOTE.open ? "🗳️" : "🏁"}</i>${VOTE.open ? "Vote now" : "Vote closed"}</div>
+     <div class="vq">${esc(VOTE.q)}</div>
+     <div class="opts">` +
+    VOTE.opts.map((o, i) => {
+      const isWin = top > 0 && VOTE.counts[i] === top;
+      const bar = !VOTE.open && VOTE.counts ? `<div class="res"><i style="width:${tot ? Math.round(100 * VOTE.counts[i] / tot) : 0}%"></i></div>` : "";
+      const right = !VOTE.open && VOTE.counts ? `<b>${VOTE.counts[i]}</b>` : (mine === i ? '<i class="em" aria-hidden="true">✅</i>' : "");
+      return `<button class="opt${isWin ? " win" : ""}" data-v="${i}" aria-pressed="${mine === i}" ${VOTE.open ? "" : "disabled"}>
+        <span class="ab" aria-hidden="true">${String.fromCharCode(65 + i)}</span><span>${esc(o)}</span><span>${right}</span></button>${bar}`;
+    }).join("") +
+    `</div>` +
+    (VOTE.open ? `<p class="note" style="padding:0 14px 12px;margin:0">${mine != null ? "✅ Vote sent — you can change it until it closes." : "👆 Tap your answer."}</p>` : "");
   el.classList.remove("hidden");
-  $$("#vote .opt").forEach(b => b.onclick = () => { if (!VOTE.open) return; MYVOTE[VOTE.id] = +b.dataset.v; bus.set(`votes/${VOTE.id}/${ME.aid}`, +b.dataset.v); renderVote(); });
+  $$("#vote .opt").forEach(b => b.onclick = () => { if (!VOTE.open) return; buzz(22); MYVOTE[VOTE.id] = +b.dataset.v; bus.set(`votes/${VOTE.id}/${ME.aid}`, +b.dataset.v); renderVote(); });
 }
 
 /* ---------- drugs (anesthetist) ---------- */
@@ -320,22 +571,26 @@ let dCls = "all";
 function renderDrugs() {
   if (!META || !META.drugs || !$("#dList")) return;
   const C = [["all", "All"], ["premed", "Premed"], ["induction", "Induction"], ["rescue", "Rescue"], ["cri", "Fluids & CRIs"]];
-  $("#dCls").innerHTML = C.map(([k, l]) => `<button data-c="${k}" aria-pressed="${dCls === k}">${l}</button>`).join("");
+  $("#dCls").innerHTML = C.map(([k, l]) => `<button data-c="${k}" aria-pressed="${dCls === k}"><i class="em" aria-hidden="true">${CLS_EM[k]}</i>${l}</button>`).join("");
   $$("#dCls button").forEach(b => b.onclick = () => { dCls = b.dataset.c; renderDrugs(); });
   const q = ($("#dFind").value || "").toLowerCase();
   const list = META.drugs.filter(d => (dCls === "all" || d.cls === dCls) && (!q || (d.n + " " + d.sub).toLowerCase().includes(q)));
-  $("#dList").innerHTML = list.map(d => `<button class="item" data-k="${d.k}"><span><b>${esc(d.n)}</b><small>${esc(d.sub || d.cls)}${d.dose ? ` · ${d.dose[0] === d.dose[1] ? d.dose[0] : d.dose[0] + "–" + d.dose[1]} ${esc(d.u)}${d.cri ? "" : "/kg"}` : ""}</small></span><span aria-hidden="true">›</span></button>`).join("") || '<p class="note">No matches.</p>';
+  $("#dList").innerHTML = list.map(d => `<button class="item" data-k="${d.k}">
+      <span class="ic" aria-hidden="true">${drugEm(d)}</span>
+      <span><b>${esc(d.n)}</b><small>${esc(d.sub || d.cls)}${d.dose ? ` · ${d.dose[0] === d.dose[1] ? d.dose[0] : d.dose[0] + "–" + d.dose[1]} ${esc(d.u)}${d.cri ? "" : "/kg"}` : ""}</small></span>
+      <span class="ch" aria-hidden="true">›</span></button>`).join("") || '<p class="note">No matches.</p>';
   $$("#dList .item").forEach(b => b.onclick = () => drugSheet(b.dataset.k));
   $("#dFind").oninput = renderDrugs;
 }
 function drugSheet(k) {
   const d = META.drugs.find(x => x.k === k), wt = (STATE.wt || META.wt || 0);
   const def = d.dose ? +((d.dose[0] + d.dose[1]) / 2).toFixed(3) : 1;
-  openSheet(`<h3>${esc(d.n)}</h3><p class="note">${esc(d.sub || "")}${d.rt ? " · " + esc(d.rt) : ""}${d.conc ? ` · ${d.conc} ${esc(d.u)}/mL` : ""}</p>
+  openSheet(`<h3><i class="em" aria-hidden="true">${drugEm(d)}</i>${esc(d.n)}</h3>
+    <p class="note">${esc(d.sub || "")}${d.rt ? " · " + esc(d.rt) : ""}${d.conc ? ` · ${d.conc} ${esc(d.u)}/mL` : ""}</p>
     <label class="lbl" for="sDose">${d.cri ? "Rate" : "Dose"} (${esc(d.u)}${d.cri ? "" : "/kg"})${d.dose ? ` · ${d.dose[0] === d.dose[1] ? "usual " + d.dose[0] : "range " + d.dose[0] + "–" + d.dose[1]}` : ""}</label>
     <input type="number" inputmode="decimal" id="sDose" step="any" value="${def}">
     <div class="calc" id="sCalc"></div>
-    <div class="grid2" style="margin-top:14px">${d.cri ? '<button class="btn" id="sStop">Stop CRI</button>' : '<button class="btn" id="sCancel">Cancel</button>'}<button class="btn pri" id="sSend">Request</button></div>`);
+    <div class="grid2" style="margin-top:14px">${d.cri ? '<button class="btn" id="sStop"><i class="em" aria-hidden="true">⏹️</i>Stop CRI</button>' : '<button class="btn" id="sCancel">Cancel</button>'}<button class="btn pri" id="sSend"><i class="em" aria-hidden="true">📤</i>Request</button></div>`);
   const calc = () => { const x = +$("#sDose").value; if (d.cri) { $("#sCalc").textContent = `${x} ${d.u} for ${wt} kg`; return; }
     const amt = x * wt, ml = d.conc ? amt / d.conc : null; $("#sCalc").textContent = `${x} ${d.u}/kg × ${wt} kg = ${amt < 10 ? amt.toFixed(2) : amt.toFixed(1)} ${d.u}${ml != null ? ` = ${ml.toFixed(2)} mL` : ""}`; };
   $("#sDose").oninput = calc; calc();
@@ -343,7 +598,8 @@ function drugSheet(k) {
   if ($("#sStop")) $("#sStop").onclick = () => { send("drug", { k, dose: 0 }); closeSheet(); };
   if ($("#sCancel")) $("#sCancel").onclick = closeSheet;
 }
-function openSheet(html) { $("#sheetIn").innerHTML = html; $("#sheet").classList.remove("hidden"); }
+function openSheet(html) { $("#sheetIn").innerHTML = '<div class="grab" aria-hidden="true"></div>' + html; $("#sheet").classList.remove("hidden");
+  if ($("#eyeOk")) $("#eyeOk").onclick = closeSheet; }
 function closeSheet() { $("#sheet").classList.add("hidden"); }
 $("#sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
 
@@ -354,29 +610,42 @@ function renderMachine() {
   if (document.activeElement && c.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
   const s = STATE, ag = s.agent === "sevo" ? "Sevoflurane" : "Isoflurane";
   const V = (k, def) => MDRAFT[k] != null ? MDRAFT[k] : (s[k] != null ? s[k] : def);
-  const rows = [["vap", `${ag} vaporizer`, "%", .25, 0, 5, 2], ["o2", "O₂ flow", "L/min", .5, 0, 10, 1], ["rate", "Ventilator BPM", "breaths/min", 1, 4, 40, 0],
-    ["tv", "Tidal volume", "mL", 25, 50, 1000, 0], ["peep", "PEEP", "cmH₂O", 1, 0, 20, 0], ["it", "I-Time", "s", .1, .5, 3, 1]];
-  c.innerHTML = `<h3>Machine &amp; ventilator</h3><p class="note">Adjust, then tap Send. Current settings come from the instructor's machine.</p>` +
-    rows.map(([k, l, u, st, mn, mx, dp]) => { const cur = s[k] != null ? (+s[k]).toFixed(dp) : "—";
-      return `<div class="stepper"><span class="n">${l}<small>now ${cur} ${u}</small></span><button class="pm" data-k="${k}" data-d="${-st}" data-mn="${mn}" data-mx="${mx}" data-dp="${dp}" aria-label="Lower ${l}">−</button><span class="v" id="mv_${k}">${(+V(k, mn)).toFixed(dp)}</span><button class="pm" data-k="${k}" data-d="${st}" data-mn="${mn}" data-mx="${mx}" data-dp="${dp}" aria-label="Raise ${l}">+</button></div>
-        ${MDRAFT[k] != null && (s[k] == null || (+MDRAFT[k]).toFixed(dp) !== (+s[k]).toFixed(dp)) ? `<button class="btn pri wide" data-send="${k}" style="margin:6px 0 4px">Send ${l.toLowerCase()} ${(+MDRAFT[k]).toFixed(dp)} ${u}</button>` : ""}`; }).join("") +
-    `<div class="grid2" style="margin-top:12px"><button class="btn" data-m="vent" data-v="ippv">Ventilator ON</button><button class="btn" data-m="vent" data-v="spont">Ventilator OFF</button>
-      <button class="btn" data-m="breath">Manual breath</button><button class="btn" data-m="flush">O₂ flush</button>
-      <button class="btn" data-m="popoff" data-v="1">Open pop-off</button><button class="btn" data-m="popoff" data-v="0">Close pop-off</button></div>
-     <p class="note">Ventilator now: <b>${s.vent === "ippv" ? `ON · ${s.rate} BPM` : s.vent ? "OFF (spontaneous)" : "—"}</b></p>`;
+  const rows = [["vap", `${ag} vaporizer`, "%", .1, 0, 5, 2, "🎛️"], ["o2", "O₂ flow", "L/min", .5, 0, 10, 1, "💨"],
+    ["rate", "Ventilator rate", "breaths/min", 1, 4, 40, 0, "🔁"], ["tv", "Tidal volume", "mL", 25, 50, 1000, 0, "🎈"],
+    ["peep", "PEEP", "cmH₂O", 1, 0, 20, 0, "⬆️"], ["it", "I-Time", "s", .1, .5, 3, 1, "⏱️"]];
+  c.innerHTML = `<h3><i class="em" aria-hidden="true">🎛️</i>Machine &amp; ventilator</h3>
+    <p class="note">Adjust, then tap Send. The “now” figure is the instructor's machine.</p>` +
+    rows.map(([k, l, u, st, mn, mx, dp, em]) => { const cur = s[k] != null ? (+s[k]).toFixed(dp) : "—";
+      return `<div class="stepper"><i class="em" aria-hidden="true">${em}</i><span class="n">${l}<small>now ${cur} ${u}</small></span>
+        <button class="pm" data-k="${k}" data-d="${-st}" data-mn="${mn}" data-mx="${mx}" data-dp="${dp}" aria-label="Lower ${l}">−</button>
+        <span class="v" id="mv_${k}">${(+V(k, mn)).toFixed(dp)}</span>
+        <button class="pm" data-k="${k}" data-d="${st}" data-mn="${mn}" data-mx="${mx}" data-dp="${dp}" aria-label="Raise ${l}">+</button></div>
+        ${MDRAFT[k] != null && (s[k] == null || (+MDRAFT[k]).toFixed(dp) !== (+s[k]).toFixed(dp)) ? `<button class="btn pri wide" data-send="${k}" style="margin:7px 0 4px"><i class="em" aria-hidden="true">📤</i>Send ${l.toLowerCase()} ${(+MDRAFT[k]).toFixed(dp)} ${u}</button>` : ""}`; }).join("") +
+    `<div class="grid2" style="margin-top:13px">
+       <button class="btn" data-m="vent" data-v="ippv"><i class="em" aria-hidden="true">🫁</i>Ventilator ON</button>
+       <button class="btn" data-m="vent" data-v="spont"><i class="em" aria-hidden="true">🚫</i>Ventilator OFF</button>
+       <button class="btn" data-m="breath"><i class="em" aria-hidden="true">🌬️</i>Manual breath</button>
+       <button class="btn" data-m="flush"><i class="em" aria-hidden="true">⛽</i>O₂ flush</button>
+       <button class="btn" data-m="popoff" data-v="1"><i class="em" aria-hidden="true">🔓</i>Open pop-off</button>
+       <button class="btn" data-m="popoff" data-v="0"><i class="em" aria-hidden="true">🔒</i>Close pop-off</button></div>
+     <p class="note">Ventilator now: <b>${s.vent === "ippv" ? `🫁 ON · ${s.rate} breaths/min` : s.vent ? "🫁 OFF (spontaneous)" : "—"}</b></p>`;
   $$("#mCard .pm").forEach(b => b.onclick = () => { const k = b.dataset.k, dp = +b.dataset.dp; const cur = +(MDRAFT[k] != null ? MDRAFT[k] : (s[k] != null ? s[k] : b.dataset.mn));
-    MDRAFT[k] = +Math.min(+b.dataset.mx, Math.max(+b.dataset.mn, cur + +b.dataset.d)).toFixed(dp); renderMachine(); });
+    MDRAFT[k] = +Math.min(+b.dataset.mx, Math.max(+b.dataset.mn, cur + +b.dataset.d)).toFixed(dp); buzz(8); renderMachine(); });
   $$("#mCard [data-send]").forEach(b => b.onclick = () => { const k = b.dataset.send; send("machine", { [k]: MDRAFT[k] }); delete MDRAFT[k]; renderMachine(); });
   $$("#mCard [data-m]").forEach(b => b.onclick = () => { const m = b.dataset.m; send("machine", { [m]: m === "vent" ? b.dataset.v : m === "popoff" ? b.dataset.v === "1" : true }); });
 }
 
 /* ---------- calls (team leader) ---------- */
 function renderCalls() {
-  const S1 = ["Please ease the retractor", "Please pause — the patient is unstable", "Can we place an intercostal block?", "How much longer until closure?", "We're ready to wean him off the ventilator"];
-  const T1 = ["Check the O₂ supply, circuit and ETT", "Draw up lidocaine", "Draw up an analgesic bolus", "Turn the PEEP up", "Start supporting his ventilation", "Get an ABG, please"];
-  $("#cSurg").innerHTML = S1.map(t => `<button class="item" data-to="Surgeon">${esc(t)}<span aria-hidden="true">›</span></button>`).join("");
-  $("#cTeam").innerHTML = T1.map(t => `<button class="item" data-to="Team">${esc(t)}<span aria-hidden="true">›</span></button>`).join("");
-  $$("#pCalls .item").forEach(b => b.onclick = () => send("call", { text: b.firstChild.textContent, to: b.dataset.to }));
+  const S1 = [["🪝", "Please ease the retractor"], ["⏸️", "Please pause — the patient is unstable"], ["💉", "Can we place an intercostal block?"],
+              ["⏳", "How much longer until closure?"], ["🫁", "We're ready to wean him off the ventilator"]];
+  const T1 = [["🔌", "Check the O₂ supply, circuit and ETT"], ["💧", "Draw up lidocaine"], ["💊", "Draw up an analgesic bolus"],
+              ["⬆️", "Turn the PEEP up"], ["🌬️", "Start supporting his ventilation"], ["🩸", "Get an ABG, please"]];
+  const row = (em, t, to) => `<button class="item" data-to="${to}" data-t="${esc(t)}">
+      <span class="ic" aria-hidden="true">${em}</span><span><b>${esc(t)}</b></span><span class="ch" aria-hidden="true">›</span></button>`;
+  $("#cSurg").innerHTML = S1.map(([em, t]) => row(em, t, "Surgeon")).join("");
+  $("#cTeam").innerHTML = T1.map(([em, t]) => row(em, t, "Team")).join("");
+  $$("#pCalls .item").forEach(b => b.onclick = () => send("call", { text: b.dataset.t, to: b.dataset.to }));
   $("#cSend").onclick = () => { const t = $("#cText").value.trim(); if (!t) return; send("call", { text: t.slice(0, 140), to: "" }); $("#cText").value = ""; };
 }
 
@@ -388,8 +657,9 @@ function wireRecord() {
   $("#rSave").onclick = () => {
     const g = id => $(id).value.trim();
     const e = { ts: Date.now(), clock: STATE.clock || "", name: ME.name, hr: g("#rHR"), bp: g("#rBP"), spo2: g("#rSp"), etco2: g("#rCo"), rr: g("#rRR"), temp: g("#rT"), iso: g("#rIso"), o2: g("#rO2"), note: g("#rNote").slice(0, 120) };
-    if (!(e.hr || e.bp || e.spo2 || e.etco2 || e.rr || e.temp || e.note)) { toast("Enter at least one value."); return; }
-    bus.push("record/" + ME.aid, e); ["#rHR", "#rBP", "#rSp", "#rCo", "#rRR", "#rT", "#rNote"].forEach(id => $(id).value = ""); toast("Entry saved");
+    if (!(e.hr || e.bp || e.spo2 || e.etco2 || e.rr || e.temp || e.note)) { toast("Enter at least one value.", "⚠️"); return; }
+    bus.push("record/" + ME.aid, e); ["#rHR", "#rBP", "#rSp", "#rCo", "#rRR", "#rT", "#rNote"].forEach(id => $(id).value = "");
+    buzz(18); toast("Entry saved", "💾");
   };
 }
 function renderRecs() {
