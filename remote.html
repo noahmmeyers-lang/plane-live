@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1218">
+<meta name="robots" content="noindex">
+<title>PLANE — Instructor remote</title>
+<style>
+:root{
+  --bg:#0d141a; --paper:#151e26; --paper2:#1b2631; --ink:#e6edf3; --muted:#98a8b6; --line:#27343f;
+  --acc:#5b9bff; --acc-ink:#071018; --acc-soft:#16253d; --ok:#45c98a; --ok-soft:#102a1f; --warn:#e6b04c; --warn-soft:#2b2312; --bad:#ff7b6e; --bad-soft:#2e1614;
+  --g1:#d9534f; --g2:#e0a82e; --g3:#4aa3df;
+  --f:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--f)}
+body{padding:0 max(12px,env(safe-area-inset-right,0px)) calc(86px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 0 8px;border-bottom:1px solid var(--line)}
+.top .r1{display:flex;align-items:center;gap:10px}
+.top .t{flex:1;min-width:0}.top .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .t span{font-size:12.5px;color:var(--muted)}
+.clock{font:700 20px var(--mono);font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
+.run{min-height:44px;padding:8px 14px;border-radius:12px;border:0;font-weight:700;background:var(--ok);color:#06140d}
+.run.stop{background:var(--warn);color:#1b1404}
+.vit{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.vit div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:5px 7px;min-width:0}
+.vit small{display:block;font:600 10.5px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.vit b{font:700 18px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vit .pin small::after{content:" ●";color:var(--warn)}
+.vit .bp{grid-column:span 2}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.h{font:700 12px var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin:0 0 8px}
+.now{font-size:22px;font-weight:800;color:var(--warn)}
+.ramp{font-size:13px;color:var(--muted);margin-left:6px;font-weight:500}
+.cue{font-style:italic;color:#cfe3f1;margin-top:6px}
+.tell{color:var(--ink);margin-top:6px;font-size:15px;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:50px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper2);font-weight:650;text-align:center}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.btn.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.btn.wide{width:100%}
+.btn[aria-pressed=true]{outline:2px solid var(--warn);outline-offset:-2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{min-height:52px;border-radius:12px;border:1px solid var(--line);border-left:5px solid #3b4d5d;background:var(--paper2);font-weight:650;text-align:left;padding:8px 10px}
+.st.g1{border-left-color:var(--g1)}.st.g2{border-left-color:var(--g2)}.st.g3{border-left-color:var(--g3)}
+.st[aria-current=true]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.gh{font:600 12.5px var(--f);color:var(--muted);margin:14px 0 6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-height:42px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper2);font-size:14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 48px 86px 48px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .n{font-weight:650;min-width:0}.row .n small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.row .pm{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--paper2);font-size:24px;font-weight:700}
+.row input{width:100%;height:48px;text-align:center;font:700 19px var(--mono);border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.row.chg input{border-color:var(--warn);color:var(--warn)}
+.row .v{text-align:center;font:700 19px var(--mono)}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.req{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.req:last-child{border-bottom:0}
+.req small{display:block;color:var(--muted)}
+.vr{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}.vr.win{color:var(--ok);font-weight:700}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--paper);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+.tabs button{flex:1;min-height:54px;border:0;background:none;border-radius:10px;font-size:12.5px;font-weight:650;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button i{font-style:normal;font-size:19px;line-height:1}
+.tabs button[aria-selected=true]{color:var(--acc);background:var(--acc-soft)}
+.tabs .badge{background:var(--bad);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;margin-left:2px}
+.err{background:var(--bad-soft);border:1px solid var(--bad);color:var(--bad);border-radius:12px;padding:12px;margin-top:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;max-width:90vw;text-align:center}
+.applybar{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));margin-top:12px;z-index:10}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="r1">
+    <span class="dot" id="dot" title="Connecting…"></span>
+    <div class="t"><b id="title">PLANE · Instructor remote</b><span id="sub">Connecting…</span></div>
+    <span class="clock" id="clock">00:00</span>
+    <button class="run" id="run">Start</button>
+  </div>
+  <div class="vit" id="vit"></div>
+</header>
+
+<div id="err" class="err hidden"></div>
+
+<main>
+  <section id="p-script"></section>
+  <section id="p-checks" class="hidden"></section>
+  <section id="p-vitals" class="hidden"></section>
+  <section id="p-machine" class="hidden"></section>
+  <section id="p-class" class="hidden"></section>
+</main>
+
+<nav class="tabs" id="tabs" role="tablist">
+  <button role="tab" data-p="script" aria-selected="true"><i>☰</i>Script</button>
+  <button role="tab" data-p="checks"><i>👁</i>Checks</button>
+  <button role="tab" data-p="vitals"><i>♥</i>Vitals</button>
+  <button role="tab" data-p="machine"><i>⚙</i>Machine</button>
+  <button role="tab" data-p="class" id="tabClass" class="hidden"><i>👥</i>Class</button>
+</nav>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+"use strict";
+const FB_VER = "10.12.2";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const P = new URLSearchParams(location.search);
+const CODE = (P.get("r") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const LOCAL = P.get("local") === "1";
+let CFG = null; try { if (P.get("c")) CFG = JSON.parse(decodeURIComponent(escape(atob(P.get("c"))))); } catch (e) {}
+let bus = null, ST = null, META = null;
+
+function liveId(n) { const a = "abcdefghjkmnpqrstuvwxyz23456789"; let s = ""; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+function clone(v) { return v === undefined ? null : JSON.parse(JSON.stringify(v)); }
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("load")); document.head.appendChild(s); }); }
+
+/* same transport as PLANE Live: Firebase Realtime Database, or the local test bus */
+async function makeBus() {
+  const root = "sessions/" + CODE;
+  if (!LOCAL) {
+    await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-database-compat.js`);
+    const app = firebase.initializeApp(CFG), db = firebase.database(app), ref = p => db.ref(root + (p ? "/" + p : ""));
+    db.ref(".info/connected").on("value", s => setDot(s.val() ? "on" : "off"));
+    return { set: (p, v) => ref(p).set(v), update: (p, v) => ref(p).update(v), remove: p => ref(p).remove(),
+      push: (p, v) => { const r = ref(p).push(); r.set(v); return r.key; },
+      on: (p, cb) => { const r = ref(p), h = s => cb(s.val()); r.on("value", h); return () => r.off("value", h); } };
+  }
+  const ch = new BroadcastChannel("planelive:" + root), subs = [];
+  let tree = {};
+  const parts = p => (p || "").split("/").filter(Boolean);
+  const get = p => { let o = tree; for (const k of parts(p)) { if (!o || typeof o !== "object") return null; o = o[k]; } return o === undefined ? null : o; };
+  const put = (p, v) => { const ks = parts(p); if (!ks.length) { tree = (v && typeof v === "object") ? v : {}; return; }
+    let o = tree; ks.slice(0, -1).forEach(k => { if (!o[k] || typeof o[k] !== "object") o[k] = {}; o = o[k]; });
+    if (v === null || v === undefined) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v; };
+  const apply = m => { if (m.op === "set") put(m.p, clone(m.v)); else if (m.op === "update") Object.keys(m.v || {}).forEach(k => put(m.p + "/" + k, clone(m.v[k]))); else if (m.op === "remove") put(m.p, null);
+    const p = parts(m.p).join("/"); subs.forEach(s => { if (!s.p || p === s.p || p.startsWith(s.p + "/") || s.p.startsWith(p + "/") || !p) s.cb(clone(get(s.p))); }); };
+  ch.onmessage = e => { const m = e.data || {}; if (m.t === "chg") apply(m); else if (m.t === "full") { tree = m.v || {}; subs.forEach(s => s.cb(clone(get(s.p)))); setDot("on"); } };
+  const op = (o, p, v) => ch.postMessage({ t: "op", op: o, p, v: v === undefined ? null : clone(v) });
+  ch.postMessage({ t: "hello" });
+  return { set: (p, v) => op("set", p, v), update: (p, v) => op("update", p, v), remove: p => op("remove", p),
+    push: (p, v) => { const k = Date.now().toString(36) + liveId(4); op("set", p + "/" + k, v); return k; },
+    on: (p, cb) => { const s = { p: parts(p).join("/"), cb }; subs.push(s); setTimeout(() => cb(clone(get(p))), 0); return () => subs.splice(subs.indexOf(s), 1); } };
+}
+function setDot(s) { const d = $("#dot"); d.className = "dot " + s; d.title = s === "on" ? "Connected" : "Reconnecting…"; }
+function fail(t) { const e = $("#err"); e.textContent = t; e.classList.remove("hidden"); }
+let toastT; function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(() => e.classList.add("hidden"), 2200); }
+function send(c, msg) { if (!bus) return; bus.push("cmd", Object.assign({ t: Date.now() }, c)); if (msg) toast(msg); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} }
+
+/* ---------- tabs ---------- */
+let TAB = "script";
+$$("#tabs button").forEach(b => b.onclick = () => {
+  TAB = b.dataset.p; $$("#tabs button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  ["script", "checks", "vitals", "machine", "class"].forEach(p => $("#p-" + p).classList.toggle("hidden", p !== TAB));
+  window.scrollTo(0, 0);
+});
+$("#run").onclick = () => send({ a: "run" }, ST && ST.running ? "Pausing" : "Starting");
+
+/* ---------- header: clock + live vitals ---------- */
+function paintTop() {
+  const s = ST; if (!s) return;
+  $("#title").textContent = s.name + (s.cs ? " · " + s.cs.title.replace(/^.*?—\s*/, "") : "");
+  $("#sub").textContent = s.cs ? `Now: ${s.cs.l} · ${s.cs.ramp}` : (s.proc || "Instructor sandbox — no scripted case loaded");
+  $("#clock").textContent = s.clock;
+  const r = $("#run"); r.textContent = s.running ? "Pause" : (s.started ? "Resume" : "Start"); r.classList.toggle("stop", s.running);
+  const v = s.v, pin = new Set(s.pin || []), cell = (k, lbl, val, cls = "") => `<div class="${cls} ${pin.has(k) ? "pin" : ""}"><small>${lbl}</small><b>${val}</b></div>`;
+  $("#vit").innerHTML = cell("hr", "HR", v.hr) + cell("map", "ART (MAP)", `${v.sap}/${v.dap} (${v.map})`, "bp") + cell("spo2", "SpO₂", v.spo2)
+    + cell("etco2", "EtCO₂", v.etco2) + cell("rr", "RR", v.rr) + cell("temp", "T " + s.tempU, v.temp.toFixed(1)) + `<div><small>ISO %</small><b>${s.mach.agent === "off" ? "off" : s.mach.vap.toFixed(2)}</b></div>`;
+}
+
+/* ---------- Script tab ---------- */
+let scriptKey = "";
+function paintScript() {
+  const s = ST, cs = s && s.cs, host = $("#p-script");
+  const key = JSON.stringify(cs ? [cs.step, cs.ramp, cs.next, cs.groups.length, cs.k] : null); if (key === scriptKey) return; scriptKey = key;
+  if (!cs) { host.innerHTML = `<div class="card"><div class="h">No scripted case</div><p style="margin:0">Load a set-aside case (Duke or Pepper) on the console to get the script and step buttons here. The Vitals and Machine tabs work in any case.</p></div>`; return; }
+  host.innerHTML = `<div class="card">
+      <div class="h">Now</div>
+      <div><span class="now">${esc(cs.l)}</span><span class="ramp">${esc(cs.ramp)}</span></div>
+      ${cs.cue ? `<div class="cue">Surgeon: ${esc(cs.cue)}</div>` : ""}
+      <div class="tell">${esc(cs.tell)}</div>
+      ${cs.next ? `<button class="btn pri wide" id="next" style="margin-top:12px">Next on script ▸ ${esc(cs.next)}</button>` : `<p class="note">End of the script.</p>`}
+    </div>
+    <div class="card"><div class="h">Steps</div>
+      ${cs.groups.map(g => `<div class="gh">${esc(g.t)}</div><div class="steps">${g.ids.map(x => `<button class="st g${x.g}" data-id="${esc(x.id)}" aria-current="${x.id === cs.step}">${esc(x.l)}</button>`).join("")}</div>`).join("")}
+      <p class="note">Steps move the monitor to their targets over the time on the run sheet. Drugs don't move pinned numbers: the step you press is the patient's response.</p>
+    </div>`;
+  if ($("#next")) $("#next").onclick = () => send({ a: "next" }, "Next step");
+  $$("#p-script .st").forEach(b => b.onclick = () => { if (b.dataset.id === cs.step) return; send({ a: "step", id: b.dataset.id }, "Step " + b.textContent); });
+}
+
+/* ---------- Checks tab ---------- */
+let checksKey = "", CARD = "auto";
+function paintChecks() {
+  const s = ST, cs = s && s.cs, host = $("#p-checks");
+  const key = JSON.stringify(cs ? [cs.card, cs.labs, cs.abg, cs.autoLabel, CARD] : null); if (key === checksKey) return; checksKey = key;
+  if (!cs) { host.innerHTML = `<div class="card"><p style="margin:0">Cards and labs appear here when a scripted case is loaded on the console.</p></div>`; return; }
+  const kinds = [["auto", "Auto by step"], ["deep", "Stage 1 (deep)"], ["noci", "Stage 2 (nociception)"], ["toodeep", "Too deep"]];
+  const showing = cs.card ? (cs.card.startsWith("check") ? "Reflex & perfusion card" : cs.card === "vap" ? "Vaporizer & O₂" : cs.card === "abg" ? "ABG" : "Lab: " + ((cs.labs || []).find(l => "lab:" + l.k === cs.card) || {}).t) : "Nothing";
+  host.innerHTML = `<div class="card">
+      <div class="h">On the monitor now</div><div style="font-weight:700">${esc(showing)}</div>
+      <button class="btn wide" id="hide" style="margin-top:10px">Hide all cards</button>
+    </div>
+    <div class="card"><div class="h">Reflexes &amp; perfusion</div>
+      <div class="seg" id="kinds">${kinds.map(([k, l]) => `<button data-k="${k}" aria-pressed="${CARD === k}">${l}</button>`).join("")}</div>
+      <p class="note">${CARD === "auto" ? esc(cs.autoLabel) : "Shows this eye card whatever the step."}</p>
+      <button class="btn pri wide" id="chk" style="margin-top:10px" aria-pressed="${cs.card.startsWith("check")}">Show reflexes &amp; perfusion</button>
+    </div>
+    <div class="card"><div class="h">Machine</div>
+      <button class="btn wide" id="vap" aria-pressed="${cs.card === "vap"}">Show vaporizer &amp; O₂ flow</button>
+    </div>
+    <div class="card"><div class="h">${cs.labs ? "Labs" : "Blood gas"}</div>
+      ${cs.labs ? `<div class="grid2">${cs.labs.map(l => `<button class="btn" data-lab="${esc(l.k)}" aria-pressed="${cs.card === "lab:" + l.k}">${esc(l.t)}</button>`).join("")}</div><p class="note">Edit lab values on the console before showing them.</p>`
+        : cs.abg ? `<button class="btn wide" id="abg" aria-pressed="${cs.card === "abg"}">Show ABG</button><p class="note">${esc(cs.abg)}</p>` : `<p class="note" style="margin:0">No ABG values for this step. Enter them on the console.</p>`}
+    </div>`;
+  $("#hide").onclick = () => send({ a: "hide" }, "Cards hidden");
+  $$("#kinds button").forEach(b => b.onclick = () => { CARD = b.dataset.k; checksKey = ""; paintChecks(); });
+  $("#chk").onclick = () => send({ a: "check", kind: CARD }, "Reflex & perfusion card shown");
+  $("#vap").onclick = () => send({ a: "vapShow" }, "Vaporizer card shown");
+  if ($("#abg")) $("#abg").onclick = () => send({ a: "abg" }, "ABG shown");
+  $$("#p-checks [data-lab]").forEach(b => b.onclick = () => send({ a: "lab", k: b.dataset.lab }, b.textContent + " shown"));
+}
+
+/* ---------- Vitals tab: set targets, then apply (now or ramped) ---------- */
+const VIT = [["hr", "Heart rate", "bpm", 5, 0], ["sap", "Systolic", "mmHg", 5, 0], ["dap", "Diastolic", "mmHg", 5, 0], ["map", "MAP", "mmHg", 5, 0],
+             ["spo2", "SpO₂", "%", 1, 0], ["etco2", "EtCO₂", "mmHg", 2, 0], ["rr", "Resp rate", "/min", 1, 0], ["temp", "Temperature", "", .2, 1]];
+const TGT = {}; let MAPF = true, SECS = 0;
+function buildVitals() {
+  $("#p-vitals").innerHTML = `<div class="card"><div class="h">Manual vitals</div>
+      ${VIT.map(([k, n, u, , dp]) => `<div class="row" data-k="${k}"><div class="n">${n}<small id="cur_${k}">now —</small></div>
+        <button class="pm" data-k="${k}" data-d="-1" aria-label="Lower ${n}">−</button><input id="in_${k}" inputmode="decimal" aria-label="${n} target"><button class="pm" data-k="${k}" data-d="1" aria-label="Raise ${n}">+</button></div>`).join("")}
+      <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mapf" checked style="width:22px;height:22px"> MAP follows systolic / diastolic</label>
+    </div>
+    <div class="card"><div class="h">Move there</div>
+      <div class="seg" id="secs">${[[0, "Now"], [30, "30 s"], [60, "1 min"], [120, "2 min"]].map(([v, l]) => `<button data-s="${v}" aria-pressed="${SECS === v}">${l}</button>`).join("")}</div>
+      <p class="note">Ramps run while the clock is going and only in a scripted case; otherwise changes are immediate. Pressing a step later replaces these numbers.</p>
+    </div>
+    <div class="applybar"><button class="btn pri wide" id="apply" disabled>Apply changes</button></div>
+    <div class="card"><div class="h">Release</div>
+      <button class="btn bad wide" id="relAll">Release all vitals to the physiology</button>
+      <p class="note">Released numbers follow the simulator's own physiology and drugs instead of the script.</p>
+    </div>`;
+  $$("#p-vitals .pm").forEach(b => b.onclick = () => {
+    const k = b.dataset.k, spec = VIT.find(x => x[0] === k), cur = TGT[k] != null ? TGT[k] : ST.v[k];
+    TGT[k] = +(cur + (+b.dataset.d) * spec[3]).toFixed(spec[4]); followMap(k); paintVitals(true);
+  });
+  VIT.forEach(([k, , , , dp]) => { const i = $("#in_" + k); i.oninput = () => { const x = parseFloat(i.value); if (isFinite(x)) { TGT[k] = +x.toFixed(dp); followMap(k); paintVitals(true, k); } }; });
+  $("#mapf").onchange = e => { MAPF = e.target.checked; };
+  $$("#secs button").forEach(b => b.onclick = () => { SECS = +b.dataset.s; $$("#secs button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+  $("#apply").onclick = () => {
+    const set = {}; Object.keys(TGT).forEach(k => { if (TGT[k] != null) set[k] = TGT[k]; }); if (!Object.keys(set).length) return;
+    send({ a: "vitals", set, secs: SECS }, SECS ? `Moving over ${SECS} s` : "Vitals set");
+    Object.keys(TGT).forEach(k => delete TGT[k]); paintVitals(true);
+  };
+  $("#relAll").onclick = () => { if (confirm("Release every vital to the physiology? The scripted numbers stop holding until you press a step.")) send({ a: "release", k: "all" }, "Released"); };
+}
+function followMap(k) {
+  if (!MAPF || (k !== "sap" && k !== "dap")) return;
+  const sap = TGT.sap != null ? TGT.sap : ST.v.sap, dap = TGT.dap != null ? TGT.dap : ST.v.dap;
+  TGT.map = Math.round(dap + (sap - dap) / 3);
+}
+function paintVitals(force, typing) {
+  if (!ST) return;
+  VIT.forEach(([k, , u, , dp]) => {
+    const cur = ST.v[k], unit = k === "temp" ? ST.tempU : u, pinned = (ST.pin || []).includes(k);
+    $("#cur_" + k).textContent = `now ${dp ? (+cur).toFixed(dp) : cur} ${unit}${pinned ? " · pinned" : ""}`;
+    const i = $("#in_" + k), row = i.closest(".row"), chg = TGT[k] != null;
+    row.classList.toggle("chg", chg);
+    if (k !== typing && document.activeElement !== i) i.value = chg ? TGT[k] : (dp ? (+cur).toFixed(dp) : cur);
+  });
+  const n = Object.keys(TGT).filter(k => TGT[k] != null).length, a = $("#apply");
+  a.disabled = !n; a.textContent = n ? `Apply ${n} change${n === 1 ? "" : "s"}` : "Apply changes";
+}
+
+/* ---------- Machine tab: each tap is sent at once ---------- */
+let machKey = "";
+function paintMachine() {
+  const s = ST; if (!s) return;
+  const cs = s.cs, key = JSON.stringify([s.mach, cs && cs.vent, cs && cs.tvStep]); if (key === machKey) return; machKey = key;
+  const row = (id, n, sub, val) => `<div class="row"><div class="n">${n}<small>${sub}</small></div><button class="pm" data-m="${id}" data-d="-1" aria-label="Lower ${n}">−</button><div class="v">${val}</div><button class="pm" data-m="${id}" data-d="1" aria-label="Raise ${n}">+</button></div>`;
+  const v = cs ? cs.vent : null;
+  $("#p-machine").innerHTML = `<div class="card"><div class="h">Anesthetic &amp; oxygen</div>
+      ${row("vap", s.mach.agent === "sevo" ? "Sevoflurane" : "Isoflurane", "steps of 0.25 %", s.mach.agent === "off" ? "off" : s.mach.vap.toFixed(2))}
+      ${row("o2", "O₂ flow", "L/min · steps of 0.25", s.mach.o2.toFixed(2))}
+    </div>
+    <div class="card"><div class="h">Ventilator</div>
+      <div class="seg" style="margin-bottom:6px"><button data-vm="ippv" aria-pressed="${s.mach.vent === "ippv"}">On (IPPV)</button><button data-vm="spont" aria-pressed="${s.mach.vent !== "ippv"}">Off — spontaneous</button></div>
+      ${row("rate", "BPM", "breaths per minute", s.mach.rate)}
+      ${v ? row("tv", "Tidal volume", "mL · steps of " + cs.tvStep, v.tv) + row("pip", "PIP", "cmH₂O", v.pip == null ? "—" : v.pip) + row("peep", "PEEP", "cmH₂O", v.peep) + row("it", "I-Time", "seconds", (+v.it).toFixed(1)) : `<p class="note">TV, PIP, PEEP and I-Time appear when a scripted case is loaded.</p>`}
+    </div>`;
+  const D = { vap: .25, o2: .25, rate: 1, tv: cs ? cs.tvStep : 25, pip: 1, peep: 1, it: .1 };
+  $$("#p-machine [data-m]").forEach(b => b.onclick = () => {
+    const m = b.dataset.m, d = (+b.dataset.d) * D[m];
+    if (["tv", "pip", "peep", "it"].includes(m)) send({ a: "vent", k: m, d }); else send({ a: m, d });
+  });
+  $$("#p-machine [data-vm]").forEach(b => b.onclick = () => send({ a: "ventMode", v: b.dataset.vm }, b.textContent));
+}
+
+/* ---------- Class tab (only when a live class is running) ---------- */
+let classKey = "";
+function paintClass() {
+  const L = ST && ST.live; $("#tabClass").classList.toggle("hidden", !L);
+  const tc = $("#tabClass"); if (L) tc.innerHTML = `<i>👥</i>Class${L.reqs.length ? `<span class="badge">${L.reqs.length}</span>` : ""}`;
+  if (!L && TAB === "class") $('#tabs [data-p="script"]').click();
+  const key = JSON.stringify(L); if (key === classKey) return; classKey = key;
+  if (!L) { $("#p-class").innerHTML = ""; return; }
+  const v = L.vote, tot = v ? v.counts.reduce((a, b) => a + b, 0) : 0;
+  $("#p-class").innerHTML = `<div class="card"><div class="h">Live class ${esc(L.code)} · ${L.att} joined</div>
+      <button class="btn wide" id="cqr" aria-pressed="${L.qr}">${L.qr ? "Hide" : "Show"} class QR on the monitor</button></div>
+    <div class="card"><div class="h">Requests (${L.reqs.length})</div>
+      ${L.reqs.length ? L.reqs.map(r => `<div class="req"><div><b>${esc(r.name)}</b> <small>${esc(r.role)}</small>${esc(r.desc)}</div>
+        <div style="display:flex;gap:6px;flex:none"><button class="btn ok" data-ok="${esc(r.id)}">✓</button><button class="btn bad" data-no="${esc(r.id)}">✕</button></div></div>`).join("") : `<p class="note" style="margin:0">No requests waiting.</p>`}
+    </div>
+    <div class="card"><div class="h">Vote</div>
+      ${v ? `<div style="font-weight:700;margin-bottom:6px">${esc(v.q)}</div>${v.opts.map((o, i) => `<div class="vr ${v.win === i ? "win" : ""}"><span>${String.fromCharCode(65 + i)}. ${esc(o)}${v.map[i] ? ` → ${esc(v.map[i])}` : ""}</span><b>${v.counts[i]}</b></div>`).join("")}
+        <p class="note">${tot} vote${tot === 1 ? "" : "s"}</p>
+        <div class="grid2" style="margin-top:8px">${v.open ? `<button class="btn pri" id="vclose">Close vote</button>` : (v.win >= 0 && v.map[v.win] ? `<button class="btn pri" id="vapply">Apply majority (${esc(v.map[v.win])})</button>` : "")}<button class="btn" id="vhide">Clear vote</button></div>`
+      : (L.presets.length ? `<div class="list" style="display:grid;gap:8px">${L.presets.map((q, i) => `<button class="btn" data-pv="${i}" style="justify-content:flex-start;text-align:left">Problem ${i + 1}: ${esc(q)}</button>`).join("")}</div>` : `<p class="note" style="margin:0">Start custom votes on the console.</p>`)}
+    </div>`;
+  $("#cqr").onclick = () => send({ a: "classQR" });
+  $$("#p-class [data-ok]").forEach(b => b.onclick = () => send({ a: "approve", id: b.dataset.ok }, "Approved"));
+  $$("#p-class [data-no]").forEach(b => b.onclick = () => send({ a: "decline", id: b.dataset.no }, "Declined"));
+  $$("#p-class [data-pv]").forEach(b => b.onclick = () => send({ a: "voteStart", i: +b.dataset.pv }, "Vote started"));
+  if ($("#vclose")) $("#vclose").onclick = () => send({ a: "voteClose" }, "Vote closed");
+  if ($("#vapply")) $("#vapply").onclick = () => send({ a: "voteApply" }, "Applied");
+  if ($("#vhide")) $("#vhide").onclick = () => send({ a: "voteHide" });
+}
+
+function paintAll() { paintTop(); paintScript(); paintChecks(); paintVitals(); paintMachine(); paintClass(); }
+
+/* ---------- boot ---------- */
+(async function boot() {
+  buildVitals();
+  if (!CODE) return fail("This link is missing its code. Scan the QR on the console again.");
+  if (!LOCAL && !(CFG && CFG.databaseURL)) return fail("This link is incomplete. Scan the QR on the console again.");
+  try { bus = await makeBus(); } catch (e) { return fail("Couldn't connect. Check your internet connection and reload."); }
+  bus.on("meta", m => {
+    META = m; clearTimeout(window._nf);
+    if (!m) { window._nf = setTimeout(() => { if (!META) { $("#sub").textContent = "Not running"; fail("This remote session isn't running. Pair again from the console."); } }, 5000); return; }
+    if (m.open === false) fail("The console closed this remote session. Pair again from the console.");
+    else $("#err").classList.add("hidden");
+  });
+  bus.on("state", s => { if (!s) return; ST = s; paintAll(); });
+  const beat = () => bus.set("phone", { t: Date.now() }); beat(); setInterval(beat, 8000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) beat(); });
+})();
+</script>
+</body>
+</html>
